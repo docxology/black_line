@@ -6,6 +6,7 @@ limits. The project is intentionally separate from Red Line's refusal evaluator.
 
 - [Architecture](architecture.md) — module layout, staged evaluation, digest
   as a review instrument
+- [Documentation assets](assets/README.md) — the repository's architecture illustration
 - [Usage and review protocol](usage.md) — API examples, status semantics, and
   the smallest honest operating loop
 - [Registry invariants](invariants.md) — structural checks and the
