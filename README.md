@@ -1,5 +1,7 @@
 # Black Line
 
+**Publication:** Black Line — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.24069415](https://doi.org/10.5281/zenodo.24069415) · [Cite this work](CITATION.cff)
+
 Black Line is a positive operating discipline for concise, inspectable, revisable
 research, engineering, and writing. It asks how to make allowed work easier for
 another person to inspect and continue after Red Line has answered what must be
