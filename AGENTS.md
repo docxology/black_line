@@ -9,9 +9,8 @@ cannot do is stated in [standalone guide](docs/standalone.md).
 
 ## Validation contract
 
-Run from this project root with `uv`. Every tool named here is declared in
-`pyproject.toml` under the `dev` dependency group and pinned in `uv.lock`, so the contract
-runs from this repository's own declarations rather than from an ambient PATH:
+Run from this project root with `uv`. The project's development group in
+`pyproject.toml` declares pytest, pytest-cov, and Ruff. `uv.lock` pins them.
 
 ```bash
 uv run python scripts/build_figures.py   # first: output/ is ignored and five gates read it
@@ -31,8 +30,9 @@ checkout in either order. On a machine without `rsvg-convert` those five gates
 skip with a named reason after asserting the mirror really is absent; they never
 fail for want of an artifact the checkout cannot produce.
 
-None of these scripts accepts an option or an operand; each exits non-zero on
-any argument, so a mistyped flag fails instead of reading as a pass.
+The repository scripts `build_figures.py`, `check_registry.py`,
+`check_figures.py`, and `gen_formalism_ledger.py` take zero arguments and exit
+with status 2 for options or operands. See [tooling contracts](docs/api/tooling.md).
 
 Figure builders live in `src/black_line/figures/`; `scripts/build_figures.py` is
 a thin CLI. Analytics helpers (`staleness_profile`, `summarize_assessments`,
@@ -47,7 +47,7 @@ envelope's non-claims travel with it.
 The shared witness register across the line set is a separate work by design;
 do not build cross-line logic here (see `docs/correspondence.md`).
 
-Rendering the typeset PDF/HTML is the one thing this repository cannot do by
+Rendering the typeset PDF, HTML, and EPUB is the one thing this repository cannot do by
 itself. It belongs to a separate publication engine,
 <https://github.com/docxology/template>, which you clone wherever you like — a
 declared external dependency, not a hidden one. Nothing below assumes a

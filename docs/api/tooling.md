@@ -5,8 +5,8 @@
 [`BLACK_PRACTICES`, `PRACTICE_TAG_VOCABULARY`, and
 `registry_ids()`](../../src/black_line/registry.py) provide the shipped practice
 tuple, reviewed tag vocabulary, and IDs in declaration order. The package
-exports [`__version__`](../../src/black_line/version.py), read from the
-[manuscript configuration](../manuscript/config.yaml).
+exports [`__version__`](../../src/black_line/version.py). Native tests bind
+that marker and package metadata to the [manuscript configuration](../manuscript/config.yaml).
 
 The [invariant module](../../src/black_line/invariants.py) exposes
 `RegistryCheck` outcomes with a name, pass flag, and detail.

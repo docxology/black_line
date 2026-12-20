@@ -14,4 +14,4 @@ Figures must be generated into `../output/figures/`, embedded with a labeled
 relative path, and described with the same epistemic boundary recorded in the
 figure registry. Rendering and rendered-output validation belong to that
 external engine, cloned wherever you like (see `development.md`); do not
-hand-edit generated PDF, HTML, or report files.
+hand-edit generated PDF, HTML, EPUB, or report files.
