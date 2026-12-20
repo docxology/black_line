@@ -66,7 +66,7 @@ registry digest. `canonical_assessment` serializes `schema_version` as
 `intake_notes`, and `findings`. Each finding contains `practice_id`,
 `status`, and the ordered `reasons` array. The serializer uses compact JSON
 with sorted object keys and `ensure_ascii=False`.
-See [assessment and registry forms](../api/archives.md#assessment-and-registry-forms).
+See [assessment and registry forms](https://github.com/docxology/black_line/blob/1e3744a620ae344c672f1ab4f4c04763f1744ada/docs/api/archives.md#assessment-and-registry-forms).
 
 The compatibility payload omits the Python assessment's `evaluator_version`,
 `evidence_declared`, and `intake_codes`, as well as the original declarations
@@ -99,7 +99,7 @@ any scoring: the review configuration is validated, and the supplied registry is
 checked for a shape that can be scored at all. A non-iterable registry raises
 `TypeError`. An iterable registry that fails the checks below returns registry
 diagnostics before intake reads the attempt. The four numbered stages begin
-after both pre-stages pass. See the [evaluation API](../api/evaluation.md)
+after both pre-stages pass. See the [evaluation API](https://github.com/docxology/black_line/blob/1e3744a620ae344c672f1ab4f4c04763f1744ada/docs/api/evaluation.md)
 for signatures, result types, and errors.
 
 ::: {.definition #def:review-config title="Review configuration"}
@@ -272,15 +272,15 @@ registry digest and status. `validate_envelope_contract` separately checks
 identity, schema, field shapes, native vocabulary and required non-claims.
 Subject, source, and version correspondence requires an `EvaluationRecord`.
 Strict envelope export raises `ValueError` for an incomplete old result.
-See the [envelope API](../api/archives.md#envelopes) for the constructors,
+See the [envelope API](https://github.com/docxology/black_line/blob/1e3744a620ae344c672f1ab4f4c04763f1744ada/docs/api/archives.md#envelopes) for the constructors,
 defaults, types, and checks.
 
 The separate `black_line.evaluation-record/1.0` schema retains original
 supported declarations, normalized intake, pinned review date and freshness
 window, producing package version, complete ordered registry snapshot and
 digest, assessment, typed surfaces, projection context, and declared
-subject/source references. See the [replay API](../api/archives.md#replay)
-for the constructor and defaults. The [wire payload and loader](../../src/black_line/replay.py)
+subject/source references. See the [replay API](https://github.com/docxology/black_line/blob/1e3744a620ae344c672f1ab4f4c04763f1744ada/docs/api/archives.md#replay)
+for the constructor and defaults. The [wire payload and loader](https://github.com/docxology/black_line/blob/1e3744a620ae344c672f1ab4f4c04763f1744ada/src/black_line/replay.py)
 define required fields and their types. Canonical JSON sorts object keys and
 preserves the order of the retained registry and surface arrays. Loading
 validates the schema and canonical shape. Replay requires the recorded
@@ -451,7 +451,7 @@ and
 :::
 
 ::: {.proposition #prop:digest title="Digest order-independence and drift visibility"}
-For a valid registry, [`canonical_registry`](../../src/black_line/serialization.py)
+For a valid registry, [`canonical_registry`](https://github.com/docxology/black_line/blob/1e3744a620ae344c672f1ab4f4c04763f1744ada/src/black_line/serialization.py)
 sorts practices by unique ID. Each practice record sorts its tags and keeps
 the order of its required labels. Canonical JSON uses sorted object keys,
 compact separators, and `ensure_ascii=False`. Reordering the registry tuple
@@ -532,8 +532,8 @@ would have produced a cleaner diagonal and a less accurate figure.
 
 The tables below are a reading aid linking formalism topics to selected native
 behavior checks. These checks exercise declared inputs and selected
-counterexamples. The [analysis API](../api/analysis.md) documents the sweeps,
-counts, and return types. The [tooling API](../api/tooling.md#registry-and-version)
+counterexamples. The [analysis API](https://github.com/docxology/black_line/blob/1e3744a620ae344c672f1ab4f4c04763f1744ada/docs/api/analysis.md) documents the sweeps,
+counts, and return types. The [tooling API](https://github.com/docxology/black_line/blob/1e3744a620ae344c672f1ab4f4c04763f1744ada/docs/api/tooling.md#registry-and-version)
 documents the structural invariant checks and their results. The software
 evidence concerns declaration coverage under the stated inputs.
 
