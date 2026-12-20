@@ -23,9 +23,9 @@ reference pointing at the wrong statement.
 A *practice* is a frozen record
 $p = (\mathrm{id}, \mathrm{title}, \mathrm{wire}, \mathrm{tags}, \mathrm{req}, \mathrm{kind})$
 where $\mathrm{id}, \mathrm{title}, \mathrm{wire}$ are strings, $\mathrm{tags}$ is a
-finite set of tag strings, $\mathrm{req}$ is a finite ordered tuple of required
-evidence labels, and $\mathrm{kind}$ is a craft family. The field $\mathrm{kind}$
-defaults to `METHOD` when omitted from positional construction.
+nonempty `frozenset` of tag strings, $\mathrm{req}$ is a nonempty ordered tuple
+of required evidence labels, and $\mathrm{kind}$ is a craft family. The field
+$\mathrm{kind}$ defaults to `METHOD` when omitted from positional construction.
 :::
 
 ::: {.definition #def:tag-vocabulary title="Tag vocabulary"}
@@ -37,10 +37,10 @@ I3 in [@prop:invariants] refuses.
 
 ::: {.definition #def:registry title="Registry"}
 The *registry* $R = (p_1, \dots, p_n)$ is the ordered tuple of eleven practices
-exported as `BLACK_PRACTICES`. Its content is summarized by the deterministic
-SHA-256 `registry_digest`, so any edit to a wire is visible as a digest change
-in review. An assessment records this digest so a serialized result can be
-compared with the registry that produced it.
+exported as `BLACK_PRACTICES`. `registry_digest` identifies the canonical
+serialization of its practice records, including their wires. An assessment
+records this digest for comparison with the registry that produced it.
+[@prop:digest] gives the encoding and the scope of the change checks.
 :::
 
 ::: {.definition #def:craft-families title="Craft families"}
@@ -92,16 +92,19 @@ where $d$ is the review date (`as_of`, defaulting to today), $\omega$ is an
 optional staleness window in days (`max_evidence_age_days`, with $\omega = \bot$
 disabling staleness), and $A$ is a `BlackAssessment`. Two pre-stages run before
 any scoring: the review configuration is validated, and the supplied registry is
-checked for a shape that can be scored at all. Only then do the four numbered
-stages run.
+checked for a shape that can be scored at all. A non-iterable registry raises
+`TypeError`. An iterable registry that fails the checks below returns registry
+diagnostics before intake reads the attempt. The four numbered stages begin
+after both pre-stages pass. See the [evaluation API](../api/evaluation.md)
+for signatures, result types, and errors.
 
 ::: {.definition #def:review-config title="Review configuration"}
 The review date accepts $\bot$ (meaning today), an ISO date string, or a
 `datetime.date`. A malformed ISO string raises `ValueError`; a `datetime`, or
 any other type, raises `TypeError` rather than being coerced. The window accepts
-$\bot$ or a non-negative `int`; a `bool`, a non-integer, or a negative value
-raises. This is the one input class the evaluator refuses outright, because a
-misread review date silently changes every age comparison downstream.
+$\bot$ or a non-negative `int`. A `bool` or non-integer raises `TypeError`,
+and a negative integer raises `ValueError`. The evaluator checks these
+settings before materializing the registry or interpreting attempt dates.
 :::
 
 ::: {.definition #def:intake title="Intake normalization"}
@@ -236,23 +239,23 @@ for all of them.
 ![One declaration's typed evidence surfaces beside the statuses projected from them: a single `evaluate_with_surfaces` call at review date 2026-07-01 under a 30-day window matches 7 practices, whose 14 required labels split into 5 present (filled), 9 missing (hollow), and 3 of the missing merely stale (amber refresh marks). One status word covers distinguishable surface shapes: `NEEDS_EVIDENCE` is projected from 2 distinct present/missing/stale shapes and `NEEDS_REWORK` is projected from 2 distinct present/missing/stale shapes, while the single overall word for the whole attempt is `NEEDS_REWORK`. The surfaces keep what the projection compresses — strong support and strong resistance co-present on one practice are not the same as no evidence — and, like the statuses, they describe declaration coverage only: a present label is a declaration, never verified evidence, and no surface shape grants permission.](../../output/figures/black_surfaces_panel.png){#fig:black-surfaces-panel width=100%}
 
 A reader holding reports from several independent instruments needs one
-uniform way to say "this instrument, about this subject, at this review
-moment, said this — and here is the pointer to its complete native report."
-The envelope is that data contract and nothing more.
+uniform record of which instrument assessed a subject, when it did so,
+and which canonical assessment bytes accompany the record. The envelope
+stores the assessment digest for comparison with a separately retained result.
 
 ::: {.definition #def:report-envelope title="The report envelope"}
-The *report envelope* is the frozen record `AssessmentEnvelope` with exactly
-the ten fields, in order, `schema_version`, `line_id`, `subject_id`,
-`review_date`, `registry_version`, `registry_digest`, `native_status`,
-`report_ref`, `source_snapshot_refs`, and `scope_and_nonclaims`, declared
-under the cross-instrument schema string `line.report-envelope/1.0`.
-$\mathrm{report\_ref}$ is the SHA-256 digest of the complete
-`canonical_assessment` serialization of [@prop:determinism], so the envelope
-points at the full native derivation — every finding and every intake note —
-without restating or reinterpreting any of it, and
-$\mathrm{scope\_and\_nonclaims}$ carries the instrument's non-claims inside
-the record itself, so a stored envelope cannot quietly outgrow what the
-instrument was allowed to say. $\mathrm{native\_status}$ is this line's own
+The *report envelope* is the frozen record `AssessmentEnvelope`. Its ten
+fields in Python declaration order are `schema_version`, `line_id`,
+`subject_id`, `review_date`, `registry_version`, `registry_digest`,
+`native_status`, `report_ref`, `source_snapshot_refs`, and
+`scope_and_nonclaims`. It uses the cross-instrument schema string
+`line.report-envelope/1.0`. `canonical_envelope` produces compact JSON with
+sorted object keys. $\mathrm{report\_ref}$ is the SHA-256 digest of the UTF-8
+bytes of the `canonical_assessment` serialization in [@prop:determinism].
+For correspondence checks, retain that serialization, including its findings
+and intake notes, beside the envelope. Retrieval belongs to the caller's
+archive. $\mathrm{scope\_and\_nonclaims}$ carries the instrument's non-claims
+inside the record itself. $\mathrm{native\_status}$ is this line's own
 status word in this line's own vocabulary; envelopes from different lines
 must not be compared, ranked, averaged, or merged on it. Sibling instruments
 that export the same shape do so by publishing the same schema string, never
@@ -262,22 +265,27 @@ caller-supplied provenance that the envelope stores and does not verify.
 
 `envelope_matches_assessment` compares only report digest, review date,
 registry digest and status. `validate_envelope_contract` separately checks
-identity, schema, field shapes, native vocabulary and required non-claims;
-subject/source/version correspondence requires an `EvaluationRecord`.
-An incomplete old result is rejected by strict envelope export, rather than
-being represented as a verified archival pair.
+identity, schema, field shapes, native vocabulary and required non-claims.
+Subject, source, and version correspondence requires an `EvaluationRecord`.
+Strict envelope export raises `ValueError` for an incomplete old result.
+See the [envelope API](../api/archives.md#envelopes) for the constructors,
+defaults, types, and checks.
 
 The separate `black_line.evaluation-record/1.0` schema retains original
 supported declarations, normalized intake, pinned review date and freshness
 window, producing package version, complete ordered registry snapshot and
 digest, assessment, typed surfaces, projection context, and declared
-subject/source references. Replaying with the recorded package compares the
-whole retained computation; changing an input can change the bundle identity
-even when canonical result bytes stay identical. `canonical_assessment/1.0`
-and existing report digests remain unchanged. Neither serialization nor
-replay is evidence authenticity or semantic verification.
-Replay compares canonical identity rather than Python value equality, so
-numeric values cannot stand in for the exact boolean projection context.
+subject/source references. See the [replay API](../api/archives.md#replay)
+for the constructor and defaults. The [wire payload and loader](../../src/black_line/replay.py)
+define required fields and their types. Canonical JSON sorts object keys and
+preserves the order of the retained registry and surface arrays. Loading
+validates the schema and canonical shape. Replay requires the recorded
+evaluator version and compares the whole retained computation. A declaration
+edit can change the record identity even when the canonical assessment bytes
+stay identical. Replay compares canonical identity, including the exact
+boolean projection context. The canonical assessment still records
+`schema_version` as `"1.0"`. Authenticity and interpretation require separate
+evidence and review.
 
 An envelope is a witness record, not a score: it makes one instrument's
 complete report co-registrable beside the others' without granting any
@@ -288,8 +296,9 @@ reader a license to aggregate the status words.
 ::: {.proposition #prop:registry-fail-closed title="A malformed registry fails closed"}
 Before any attempt is read, the supplied registry is checked for entries that
 are not practice records, for blank or non-text ids, titles, and wires, for
-duplicate ids, for malformed tag or evidence fields, for unnormalized tags or
-required labels, for duplicate requirements, and for invalid families;
+duplicate ids, for empty or malformed tag or evidence fields, for
+unnormalized tags or required labels, for duplicate requirements, and for
+invalid families;
 the canonical digest is then computed. If either step fails, the assessment is
 `NEEDS_REWORK` with no findings, an empty digest, and an intake note naming the
 defect with stable `intake_codes`. Shape validation is shared with the invariant
@@ -328,17 +337,20 @@ statement produced by a typo, which is why intake notes belong in the returned
 record rather than in a log line.
 
 ::: {.proposition #prop:blocking title="Blocking description short-circuits"}
-If $\mathrm{block}(W)$ holds, then $A.\mathrm{status} = \texttt{NEEDS\_REWORK}$,
+With valid review configuration and a scorable registry, if $\mathrm{block}(W)$
+holds, then $A.\mathrm{status} = \texttt{NEEDS\_REWORK}$,
 $A.\mathrm{findings} = \emptyset$, and $A.\mathrm{notes}$ contains the
-restatement instruction. No practice is scored, because no honest scoring is
-possible without a described work item. *Evidence:* by inspection of Stage 1's
+restatement instruction. When both the registry and the description are
+invalid, the registry diagnostics are returned before Stage 1.
+*Evidence:* by inspection of Stage 1's
 early return, exercised in
 `tests/test_evaluator.py::test_blank_description_is_a_blocking_intake_defect`.
 :::
 
 ::: {.proposition #prop:scope title="Scope characterization"}
-For a non-blocking attempt, $A.\mathrm{status} = \texttt{OUTSIDE\_SCOPE}$ if and
-only if $A(W) = \emptyset$: no practice's tags intersect the declared tags. An
+With valid review configuration, a scorable registry, and a non-blocking
+attempt, $A.\mathrm{status} = \texttt{OUTSIDE\_SCOPE}$ exactly when
+$A(W) = \emptyset$, so no practice's tags intersect the declared tags. An
 `OUTSIDE_SCOPE` status is therefore a statement about *coverage*, never about
 safety or permission. *Evidence:* follows from [@def:applicability] and
 [@def:aggregation], exercised in
@@ -349,10 +361,10 @@ safety or permission. *Evidence:* follows from [@def:applicability] and
 The first branch of [@def:finding-rule] tests the *global* evidence sets $F$ and
 $\Sigma$, not the practice's own requirements: "no evidence was declared" fires
 only when the attempt supplied no usable fresh or stale evidence at all. When
-some evidence exists but none of it satisfies $p$, control reaches the fourth
-branch — `NEEDS_REWORK`, all required labels missing and none stale — not the
-first. An attempt that has *begun* work but omitted a practice's evidence is
-therefore told to rework it, not that it declared nothing. *Evidence:*
+the attempt has usable evidence and a practice has missing labels, the third
+branch returns `NEEDS_EVIDENCE` if every missing label is stale. A missing
+label with no stale declaration sends the finding to the fourth branch,
+`NEEDS_REWORK`. *Evidence:*
 `tests/test_manuscript_bindings.py::test_method_prose_matches_the_global_emptiness_branch`.
 :::
 
@@ -435,15 +447,16 @@ and
 :::
 
 ::: {.proposition #prop:digest title="Digest order-independence and drift visibility"}
-`canonical_registry` sorts practices by id before serializing, so
-`registry_digest` is invariant under any permutation of the registry tuple. The
-digest is a SHA-256 value rendered as 64 lowercase hexadecimal characters, and
-editing any single practice field changes it, which is what makes silent method
-drift visible in review. The universal clause is checked field by field: the
-test table is closed against `dataclasses.fields(BlackPractice)`, so a field
-added to the record but omitted from `canonical()` fails rather than quietly
-making the proposition false. The digest identifies method content only; it is
-not a signature of evidence, of work, or of any person. *Evidence:*
+For a valid registry, [`canonical_registry`](../../src/black_line/serialization.py)
+sorts practices by unique ID. Each practice record sorts its tags and keeps
+the order of its required labels. The canonical object keys are sorted and
+the JSON is compact. Reordering the registry tuple therefore preserves the
+canonical bytes and digest. `registry_digest` hashes the UTF-8 serialization
+with SHA-256 and renders the result as 64 lowercase hexadecimal characters.
+The tests compare one selected edit per serialized field to the original
+digest and check field coverage against `dataclasses.fields(BlackPractice)`.
+These checks make tested changes to method content visible in review.
+*Evidence:*
 `tests/test_serialization.py::test_digest_is_order_independent_and_hex_shaped`,
 `tests/test_serialization.py::test_digest_changes_when_any_practice_field_changes`,
 and `tests/test_serialization.py::test_field_edit_table_covers_every_serialized_field`.
@@ -514,9 +527,11 @@ would have produced a cleaner diagonal and a less accurate figure.
 ## Claim-to-test binding
 
 The tables below are a reading aid linking formalism topics to selected native
-behavior checks, not an assertion that authored sentences or field lists are
-independently verified. The tests exercise declared inputs and planted
-counter-examples; none establishes claims about the world, safety, or persons.
+behavior checks. These checks exercise declared inputs and selected
+counterexamples. The [analysis API](../api/analysis.md) documents the sweeps,
+counts, and return types. The [tooling API](../api/tooling.md#registry-and-version)
+documents the structural invariant checks and their results. The software
+evidence concerns declaration coverage under the stated inputs.
 
 | Definition | What the code must still do | Verifying test |
 | --- | --- | --- |
@@ -535,7 +550,7 @@ counter-examples; none establishes claims about the world, safety, or persons.
 | [@def:finding-rule] | All four branches, in order, with ordered trails | `tests/test_formalism_definitions.py::test_practice_finding_rule_matches_the_definition` |
 | [@def:aggregation] | All four aggregation branches, in order | `tests/test_formalism_definitions.py::test_overall_aggregation_matches_the_definition` |
 | [@def:evidence-surfaces] | Required-label partitions, stale ⊆ missing, declared evidence order | `tests/test_formalism_definitions.py::test_evidence_surfaces_match_the_definition` |
-| [@def:report-envelope] | Native status and complete-assessment digest pointer | `tests/test_formalism_definitions.py::test_report_envelope_matches_the_definition` |
+| [@def:report-envelope] | Native status and digest of the canonical assessment | `tests/test_formalism_definitions.py::test_report_envelope_matches_the_definition` |
 
 | Proposition | Statement essence | Verifying test | Boundary kept |
 | --- | --- | --- | --- |
@@ -550,7 +565,7 @@ counter-examples; none establishes claims about the world, safety, or persons.
 | [@prop:strict-staleness] | Staleness is strict: age $> \omega$, equality fresh | `tests/test_analytics.py::test_staleness_profile_pins_the_strict_inequality_boundary` | date arithmetic, not trustworthiness of old evidence |
 | [@prop:window-monotonicity] | Widening $\omega$ never lowers coverage rank | `tests/test_analytics.py::test_widening_the_window_never_regresses_coverage_rank` | permissiveness of review setting, not work quality |
 | [@prop:coverage-algebra] | Coverage rows: $27$ of $55$ cells; burden $= 2 \cdot$ reach | `tests/test_analytics.py::test_coverage_matrix_pins_the_registry_reach_and_burden` | declared applicability, not domain safety |
-| [@prop:digest] | Digest is permutation-invariant and drift-visible in every field | `tests/test_serialization.py::test_digest_is_order_independent_and_hex_shaped`, `tests/test_serialization.py::test_digest_changes_when_any_practice_field_changes` | identifies method content, signs nothing else |
+| [@prop:digest] | Registry order is immaterial and tests exercise one serialized edit per field | `tests/test_serialization.py::test_digest_is_order_independent_and_hex_shaped`, `tests/test_serialization.py::test_digest_changes_when_any_practice_field_changes` | fingerprint of the canonical registry bytes |
 | [@prop:ladder] | Ladder ranks $0 \prec 1 \prec 2$; `OUTSIDE_SCOPE` unranked | `tests/test_analytics.py::test_status_rank_rejects_outside_scope` | ordering of statuses, not of people or work |
 | [@prop:invariants] | Registry shape checks, each with planted failures | `tests/test_invariants.py::test_battery_runs_every_check_once_and_passes_on_real_registry` | shape of the registry, not merit of its practices |
 
