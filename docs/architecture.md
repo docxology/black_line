@@ -1,7 +1,8 @@
 # Architecture
 
-Black Line is a modular package. Each module answers one question and the
-public API in `__init__.py` re-exports every stable surface.
+Black Line's [package root](../src/black_line/__init__.py) declares supported
+imports in `__all__`. See the [API reference](api/README.md) for signatures,
+archive behavior, and submodule tooling.
 
 `intake.py` shares label/date normalization and review configuration.
 `registry_validation.py` supplies shape defects and stable codes to evaluation
@@ -27,7 +28,8 @@ src/black_line/
 │                      assessment_digest
 ├── envelope.py        the cross-instrument report envelope
 │                      (line.report-envelope/1.0): assessment_envelope,
-│                      canonical_envelope, envelope_matches_assessment
+│                      canonical_envelope, envelope_matches_assessment,
+│                      validate_envelope_contract
 ├── invariants.py      structural review checks + all_invariants battery
 ├── intake.py          shared label/date normalization and review configuration
 ├── registry_validation.py
@@ -37,7 +39,9 @@ src/black_line/
 │                      derived ledger for the manuscript's formalism labels
 ├── analytics.py       pure derived views: coverage_matrix, staleness_profile,
 │                      summarize_assessments, declaration_status_path,
-│                      refresh_horizon, refresh_horizon_omissions
+│                      refresh_horizon, refresh_horizon_omissions,
+│                      effective_refresh_queue, RefreshQueue,
+│                      status_rank, no_status_regression
 └── figures/           deterministic SVG builders + figure registry + validate
     ├── svg.py         palette, layout constants, primitives
     ├── scenarios.py   shared evaluator fixtures for figures and bindings
@@ -46,6 +50,9 @@ src/black_line/
     ├── analytics_figures.py     coverage heatmap, decay, incremental path
     ├── horizon_figures.py       refresh queue, monotonicity lattice
     ├── batch_figures.py         multi-attempt distribution + gap ranking
+    ├── intake_figures.py        intake-note illustration
+    ├── invariant_figures.py     invariant-check illustration
+    ├── surface_figures.py       typed evidence surfaces
     ├── legibility.py  rendered point size of in-figure text
     ├── cover.py / specs.py / output.py / validate.py
 ```
@@ -131,8 +138,13 @@ at the native record and never reinterprets it; sibling line instruments that
 export the same shape do so by publishing the same schema string, never by
 importing one another, and envelopes from different lines must not be
 compared, ranked, averaged, or merged on `native_status`.
-`envelope_matches_assessment` is the read-back check for an archived
-envelope-plus-assessment pair.
+`validate_envelope_contract` checks the envelope's structure.
+`envelope_matches_assessment` checks correspondence with the serialized
+assessment referenced by `report_ref`. `envelope_matches_record` also checks
+version and caller context against the archived evaluation record, whose
+separate identity is `evaluation_record_digest`. These checks establish
+structural consistency. See the [archive contract](api/archives.md) for the
+scope of each check.
 
 ## Invariants and proof-of-detection
 
