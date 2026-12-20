@@ -71,9 +71,11 @@ attempt with no usable evidence returns `NEEDS_EVIDENCE` because there is
 nothing to inspect, while one irrelevant label moves it to `NEEDS_REWORK`
 because the attempt has begun declaring and still omits every required label.
 The change reports a more specific request, not worse work, which is why the
-monotonicity claim is scoped to the non-empty branch. The `ALIGNED` at step 16
-carries only its declared labels and the registry digest that pins the method
-version behind them.
+monotonicity claim is scoped to the non-empty branch. The final `ALIGNED`
+status reports coverage for the supplied declarations. A separate
+`canonical_assessment` snapshot records the registry digest. Retain the
+original declarations separately when the evaluation inputs need a durable
+record.
 
 ## The decay sweep, executed
 
