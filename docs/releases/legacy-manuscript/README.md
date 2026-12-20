@@ -5,7 +5,17 @@ to external authority and sets out the evidence burdens for each claim class.
 The [formalism](03b_formalism.md) records the staged evaluator, evidence surfaces,
 propositions, and original test bindings.
 
-Both sections come from the earlier root manuscript. Their exact revision
-provenance is unconfirmed. The figure paths and cross-references retain their
-original layout. The [maintained manuscript](../../manuscript/README.md) is the
-input to the [current render procedure](../../development.md#render-and-validate-the-manuscript).
+The public Git history includes both files at their original root manuscript
+paths in [commit `63e2e5e`](https://github.com/docxology/black_line/commit/63e2e5e011571d6014ae7607387726310a23525b).
+[Commit `4b20305`](https://github.com/docxology/black_line/commit/4b203050adc812e86e77eee1297ddb1894c7ab4b)
+moved both to this directory without changing their contents. Their original
+authorship and build history before the public import remain unverified. The
+figure paths and cross-references retain the earlier layout. Use the
+[maintained manuscript](../../manuscript/README.md) for the
+[current render procedure](../../development.md#render-and-validate-the-manuscript).
+
+The [v0.4.0 release packet](../v0.4.0.md) records the author’s historical
+checks and artifact digest. The [first standalone commit](https://github.com/docxology/black_line/commit/93c095ec950e04a2012113f950610493b0765352)
+contains the packet and declares package version 0.4.0. The packet identifies
+a separate sidecar tag. Its original gate logs and published PDF remain
+unverified in the standalone repository.
