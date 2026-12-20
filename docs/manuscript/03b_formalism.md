@@ -59,15 +59,19 @@ optional ISO date $\tau$ (with $\tau = \bot$ meaning undated).
 :::
 
 ::: {.definition #def:assessment-record title="Assessment record"}
-The canonical result is a record $A = (s, \mathcal{F}, N, d, h)$ containing an overall
-status $s$, ordered practice findings $\mathcal{F}$, intake notes $N$, review
-date $d$, and registry digest $h$. Each finding is itself a triple of a practice
-id, a practice status, and an ordered reasons trail. The digest identifies
-method content only; it is not a signature of the evidence or the work.
-The runtime `BlackAssessment` appends `evaluator_version`, `evidence_declared`
-and `intake_codes` as evaluation context with defaults for older constructors.
-They are retained by the replay schema, excluded from the unchanged canonical
-result format, and cannot be inferred from old result bytes.
+The canonical result is a record $A = (s, \mathcal{F}, N, d, h)$ containing
+an overall status, ordered practice findings, intake notes, review date, and
+registry digest. `canonical_assessment` serializes `schema_version` as
+`"1.0"` and includes `status`, `evaluated_as_of`, `registry_digest`,
+`intake_notes`, and `findings`. Each finding contains `practice_id`,
+`status`, and the ordered `reasons` array. The serializer uses compact JSON
+with sorted object keys and `ensure_ascii=False`.
+See [assessment and registry forms](../api/archives.md#assessment-and-registry-forms).
+
+The compatibility payload omits the Python assessment's `evaluator_version`,
+`evidence_declared`, and `intake_codes`, as well as the original declarations
+and replay context. An evaluation record stores these separately when replay
+is needed.
 :::
 
 ## Status codomains
@@ -280,12 +284,12 @@ for the constructor and defaults. The [wire payload and loader](../../src/black_
 define required fields and their types. Canonical JSON sorts object keys and
 preserves the order of the retained registry and surface arrays. Loading
 validates the schema and canonical shape. Replay requires the recorded
-evaluator version and compares the whole retained computation. A declaration
-edit can change the record identity even when the canonical assessment bytes
-stay identical. Replay compares canonical identity, including the exact
-boolean projection context. The canonical assessment still records
-`schema_version` as `"1.0"`. Authenticity and interpretation require separate
-evidence and review.
+evaluator version and compares the whole retained computation.
+`evaluation_record_digest` hashes the full canonical evaluation record's
+UTF-8 bytes. A declaration edit can change this digest even when the canonical
+assessment bytes stay identical. Replay compares canonical identity,
+including the exact boolean projection context. Authenticity and
+interpretation require separate evidence and review.
 
 An envelope is a witness record, not a score: it makes one instrument's
 complete report co-registrable beside the others' without granting any
@@ -449,9 +453,9 @@ and
 ::: {.proposition #prop:digest title="Digest order-independence and drift visibility"}
 For a valid registry, [`canonical_registry`](../../src/black_line/serialization.py)
 sorts practices by unique ID. Each practice record sorts its tags and keeps
-the order of its required labels. The canonical object keys are sorted and
-the JSON is compact. Reordering the registry tuple therefore preserves the
-canonical bytes and digest. `registry_digest` hashes the UTF-8 serialization
+the order of its required labels. Canonical JSON uses sorted object keys,
+compact separators, and `ensure_ascii=False`. Reordering the registry tuple
+therefore preserves the canonical bytes and digest. `registry_digest` hashes the UTF-8 serialization
 with SHA-256 and renders the result as 64 lowercase hexadecimal characters.
 The tests compare one selected edit per serialized field to the original
 digest and check field coverage against `dataclasses.fields(BlackPractice)`.
