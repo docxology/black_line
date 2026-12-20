@@ -24,7 +24,7 @@ Run the checks in this order after a source or manuscript change:
 
 ```bash
 uv run python scripts/build_figures.py  # figures plus deterministic cover art
-uv run pytest tests/ --cov=src --cov-branch --cov-report=term-missing
+uv run pytest tests/ --cov=src --cov-branch --cov-fail-under=90 --cov-report=term-missing
 uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
 uv run python scripts/check_registry.py
@@ -40,8 +40,9 @@ green in either order. Where `rsvg-convert` is not installed those five gates
 skip with a named reason, after asserting the mirror really is absent, instead
 of failing for want of an artifact the checkout cannot produce.
 
-Every script here takes no options and no operands and exits with usage status 2
-on any argument, so a typo in one of these lines cannot exit 0.
+The repository scripts `build_figures.py`, `check_registry.py`,
+`check_figures.py`, and `gen_formalism_ledger.py` take zero arguments. They
+exit with status 2 for options or operands. See [tooling contracts](api/tooling.md).
 
 CLI tests run writing scripts against temporary copies of the real source and
 manuscript inputs, including a separate formalism-ledger output directory.
