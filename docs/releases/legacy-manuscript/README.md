@@ -16,6 +16,11 @@ figure paths and cross-references retain the earlier layout. Use the
 
 The [v0.4.0 release packet](../v0.4.0.md) records the author’s historical
 checks and artifact digest. The [first standalone commit](https://github.com/docxology/black_line/commit/93c095ec950e04a2012113f950610493b0765352)
-contains the packet and declares package version 0.4.0. The packet identifies
-a separate sidecar tag. Its original gate logs and published PDF remain
-unverified in the standalone repository.
+contains the packet and declares package version 0.4.0.
+
+[Zenodo published the v0.4.0 manuscript edition on August 2, 2026](https://doi.org/10.5281/zenodo.21754236).
+The deposited PDF has SHA-256
+`56c7c49bb1d52a7b76725288b50b315765ecbb8c5faac0eba01505acbc25497c`,
+which differs from the digest recorded in the July 29 packet. The exact PDF
+named in that packet, its original gate logs, and the separate sidecar tag
+remain unverified.
