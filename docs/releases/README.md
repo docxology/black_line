@@ -1,6 +1,8 @@
 # Black Line release records
 
-- [v0.4.0](v0.4.0.md) records the gates, figure build, and PDF digest.
+- The [July 29 v0.4.0 packet](v0.4.0.md) records the author's reported
+  gates and PDF digest. See the [retained manuscript guide](legacy-manuscript/README.md)
+  for the separately deposited August 2 PDF.
 - [v0.5.0](v0.5.0.md) records the October review disposition and compatibility decisions.
 
 Use the [changelog](../../CHANGELOG.md) for the version history and the
