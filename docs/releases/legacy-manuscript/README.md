@@ -24,3 +24,17 @@ The deposited PDF has SHA-256
 which differs from the digest recorded in the July 29 packet. The exact PDF
 named in that packet, its original gate logs, and the separate sidecar tag
 remain unverified.
+
+## Later reader editions
+
+- The [author catalog](https://danielarifriedman.com/works/Friedman2026BlackLineStrongWork205.html)
+  labels its [standalone PDF](https://docxology.github.io/media/papers/2026_BlackLine/black_line_combined.pdf)
+  v0.4.1. The catalog copy reports a PDF creation date of September 18, 2026. Its SHA-256 is
+  `e0c5bf331a5b77a1d1436cbe288ea5e2a2183de81627203dc20ac96e04071c04`.
+- The [September 18, 2026 Line Set deposit](https://doi.org/10.5281/zenodo.22833507)
+  is the v0.2.0 collected edition. Its `line_set_combined.pdf` includes
+  Black Line and has SHA-256
+  `deaac4ed4bb747b4fd7c97fe67535ff28fd65764b4ae9a45e2225ab589b69f25`.
+
+These references identify reader editions. The original July build record
+remains open.
