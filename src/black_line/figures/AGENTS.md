@@ -5,9 +5,9 @@ builds produce byte-identical artifacts.
 
 ## Modules
 
-- `__init__.py` — re-exports `build_figures`, `validate_generated_figures`, and `FigureSpec`
+- `__init__.py` — `build_figures()` orchestrator; re-exports `build_figures`, `validate_generated_figures`, and `FigureSpec`
 - `svg.py` — SVG primitives: canvas, text, rect, line, circle, escape
-- `output.py` — `build_figures()` orchestrator, rasterization, and figure registry
+- `output.py` — rasterization adapter and figure registry writer
 - `validate.py` — `validate_generated_figures()` — fail-closed validation
 - `cover.py` — cover art SVG
 - `specs.py` — `FigureSpec` dataclass and common dimensions
@@ -25,5 +25,5 @@ builds produce byte-identical artifacts.
 ## Invariants
 
 - Every figure draws from the live package — never from hand-typed constants
-- `svg.text()` raises below `MIN_TEXT_SIZE` and `svg_document()` refuses a wider-than-allowed canvas
+- `svg.text()`, `svg.headline()`, and `svg.pill()` clamp to a canvas-derived font floor (text never shrinks below it); builders derive canvas dimensions from content
 - Two builds of the same code produce bit-identical SVGs, PNGs, and registry
