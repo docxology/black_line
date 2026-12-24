@@ -22,6 +22,7 @@ contracts.
 - `test_claim_ledger.py` — claim ledger registration and digest binding
 - `test_references.py` — bibliography key citation both directions
 - `test_publication_metadata.py` — publication metadata across config and package
+- `test_docs_recipes.py` — executes every `docs/usage.md` python/text recipe and pins the expected outputs
 - `test_scripts_cli.py` — paired argument controls; writing scripts use copied source/manuscript inputs and temporary outputs
 - `test_standalone_contract.py` — the package works without sibling repos
 - `test_version_sync.py` — version markers across package, manuscript, and figures

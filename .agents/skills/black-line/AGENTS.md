@@ -10,5 +10,5 @@ these files are relative to that repository's root, wherever it is checked out.
 | [`README.md`](README.md) | Pointer for humans browsing the tree. |
 
 Keep the skill free of volatile test-count literals. Registry-size claims are
-bound by `tests/test_version_sync.py`. Figure ownership is
+bound by `tests/test_claim_ledger.py` and `tests/test_registry.py`. Figure ownership is
 `src/black_line/figures/`; scripts are CLIs only.
