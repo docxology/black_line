@@ -186,6 +186,23 @@ def test_tag_minimization_contrast_matches_the_limits_section() -> None:
     )
 
 
+def test_the_practice_list_restates_every_registry_wire_verbatim() -> None:
+    """The numbered list in 03_practices.md is the registry, not a paraphrase.
+
+    Every title, family, and wire is re-read from ``BLACK_PRACTICES``.
+    """
+
+    collapsed = " ".join(_read("03_practices.md").split())
+    assert BLACK_PRACTICES, "an empty registry would make this sweep vacuous"
+    for index, practice in enumerate(BLACK_PRACTICES, start=1):
+        assert f"{index}. **{practice.title}**" in collapsed, practice.id
+        assert f"({practice.kind.value.lower()})." in collapsed, practice.id
+        assert practice.wire in collapsed, (
+            f"{practice.id}: the manuscript paraphrases its wire instead of "
+            f"quoting it — registry says {practice.wire!r}"
+        )
+
+
 def test_refresh_date_laundering_contrast_matches_the_limits_section() -> None:
     practice = next(p for p in BLACK_PRACTICES if "data" in p.tags)
     full = practice.required_evidence
