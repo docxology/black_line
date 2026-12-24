@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from black_line import __version__
 
@@ -79,6 +83,59 @@ def test_the_license_declares_both_halves() -> None:
     assert "CC BY 4.0" in text or "CC-BY-4.0" in text
     assert "creativecommons.org/licenses/by/4.0" in text
     assert "Permission is hereby granted, free of charge" in text
+
+
+MIT_PREFIXES = ("src/", "tests/", "scripts/")
+MIT_FILES = frozenset({"pyproject.toml", "uv.lock"})
+CC_PREFIXES = ("docs/", "data/", ".agents/", ".github/")
+CC_FILES = frozenset(
+    {
+        "README.md",
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "CITATION.cff",
+        ".zenodo.json",
+        ".gitignore",
+        ".python-version",
+        "LICENSE",
+    }
+)
+
+
+def _license_bucket(path: str) -> str | None:
+    if path in MIT_FILES or path.startswith(MIT_PREFIXES):
+        return "MIT"
+    if path in CC_FILES or path.startswith(CC_PREFIXES):
+        return "CC-BY-4.0"
+    return None
+
+
+def _tracked_paths() -> list[str]:
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed, so tracked paths cannot be enumerated")
+    result = subprocess.run(  # noqa: S603
+        ["git", "ls-files", "-z"],
+        cwd=ROOT,
+        capture_output=True,
+        timeout=60,
+        check=True,
+    )
+    return [item.decode("utf-8") for item in result.stdout.split(b"\0") if item]
+
+
+def test_every_tracked_path_maps_to_exactly_one_license_bucket() -> None:
+    """The LICENSE scope must name a bucket for every tracked path."""
+
+    paths = _tracked_paths()
+    assert len(paths) >= 100, "a truncated file list would make this vacuous"
+    unclassified = [path for path in paths if _license_bucket(path) is None]
+    assert unclassified == [], unclassified
+    assert _license_bucket("src/black_line/evaluator.py") == "MIT"
+    assert _license_bucket("pyproject.toml") == "MIT"
+    assert _license_bucket("data/claim_ledger.yaml") == "CC-BY-4.0"
+    assert _license_bucket(".agents/skills/black-line/SKILL.md") == "CC-BY-4.0"
+    assert _license_bucket(".github/workflows/validate.yml") == "CC-BY-4.0"
+    assert _license_bucket("unclassified/path.txt") is None
 
 
 def test_no_absolute_local_path_is_shipped() -> None:
