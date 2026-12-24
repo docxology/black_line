@@ -424,3 +424,26 @@ def test_rendering_is_documented_as_a_named_external_repository() -> None:
     standalone = (ROOT / "docs/standalone.md").read_text(encoding="utf-8")
     assert TEMPLATE_REPO in standalone
     assert "unrun" in standalone
+
+
+# --- the CI workflow carries the documented validation contract --------------
+
+
+def test_the_ci_workflow_runs_the_documented_validation_contract() -> None:
+    """The workflow and the six-command contract must not drift apart."""
+
+    workflow = (ROOT / ".github" / "workflows" / "validate.yml").read_text(
+        encoding="utf-8"
+    )
+    expected = (
+        "uv run python scripts/build_figures.py",
+        "uv run pytest tests/ --cov=src --cov-branch --cov-fail-under=90 "
+        "--cov-report=term-missing",
+        "uv run ruff check src tests scripts",
+        "uv run ruff format --check src tests scripts",
+        "uv run python scripts/check_registry.py",
+        "uv run python scripts/check_figures.py",
+    )
+    for command in expected:
+        assert command in workflow, command
+    assert "uv run python scripts/check_missing.py" not in workflow
