@@ -17,6 +17,7 @@ CITATION = ROOT / "CITATION.cff"
 ZENODO = ROOT / ".zenodo.json"
 CONFIG = ROOT / "docs" / "manuscript" / "config.yaml"
 LICENSE = ROOT / "LICENSE"
+PUBLICATION = ROOT / "docs" / "publication.md"
 
 SELF = "black_line"
 SIBLINGS = ("red_line", "golden_line", "white_line", "line_set", "witness_register")
@@ -75,6 +76,48 @@ def test_retained_citation_cohort_uses_canonical_urls() -> None:
         url = f"https://github.com/docxology/{sibling}"
         assert f'repository-code: "{url}"' in citation, sibling
         assert url in identifiers, sibling
+
+
+def _publication_companion_dois() -> dict[str, str]:
+    dois = {}
+    for line in PUBLICATION.read_text(encoding="utf-8").splitlines():
+        match = re.match(
+            r"^\|\s*`([a-z_]+)`\s*\|.*\|\s*`https://doi\.org/"
+            r"(10\.5281/zenodo\.\d+)`\s*\|$",
+            line,
+        )
+        if match:
+            dois[match.group(1)] = match.group(2)
+    return dois
+
+
+def _cff_companion_dois() -> dict[str, str]:
+    references = CITATION.read_text(encoding="utf-8").split("references:\n", 1)[1]
+    dois = {}
+    for block in re.split(r"\n  - ", "\n" + references):
+        title = re.search(r'title:\s*"([^"]+)"', block)
+        doi = re.search(r'doi:\s*"([^"]+)"', block)
+        if title and doi and title.group(1) in SIBLINGS:
+            dois[title.group(1)] = doi.group(1)
+    return dois
+
+
+def test_companion_dois_agree_across_publication_and_citation_metadata() -> None:
+    """The active publication table, CITATION.cff, and .zenodo.json agree."""
+
+    publication = _publication_companion_dois()
+    citation = _cff_companion_dois()
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    cited_dois = {
+        item["identifier"]
+        for item in zenodo["related_identifiers"]
+        if item["scheme"] == "doi" and item["relation"] == "cites"
+    }
+    assert set(publication) == set(SIBLINGS), publication
+    assert set(citation) == set(SIBLINGS), citation
+    for sibling in SIBLINGS:
+        assert publication[sibling] == citation[sibling], sibling
+        assert publication[sibling] in cited_dois, sibling
 
 
 def test_the_license_declares_both_halves() -> None:

@@ -140,11 +140,14 @@ For a valid window whose expiry lies beyond the representable calendar,
 than raising or narrowing the evaluator's accepted configuration domain.
 
 The separate `effective_refresh_queue` filters applicable practices and
-explains undated shadowing and later fresh declarations. Each retained row
-contains exact surface transitions computed by evaluation on `last_fresh_on`
-and `stale_on`. Strict inequality is preserved: a label at the window is still
-fresh, and first becomes stale the following day. A predicted surface change
-need not change the overall status word. Neither view verifies observations.
+explains undated shadowing and later fresh declarations. A blocked description
+or a registry with structural defects fails closed with explicit omissions
+rather than scheduling expiry or claiming no predicted surface change. Each
+retained row contains exact surface transitions computed by evaluation on
+`last_fresh_on` and `stale_on`. Strict inequality is preserved: a label at the
+window is still fresh, and first becomes stale the following day. A predicted
+surface change need not change the overall status word. Neither view verifies
+observations.
 
 ## A batch, executed
 

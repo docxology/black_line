@@ -1,6 +1,6 @@
 # Deferred work
 
-_Last reviewed: 2026-08-01 (verification window)._
+_Last reviewed: 2026-12-24 (0.6.2 audit pass)._
 
 ## Completed — 2026-08-01 verification window
 
@@ -31,17 +31,15 @@ _Last reviewed: 2026-08-01 (verification window)._
       branch coverage 99.61% → 99.95%, `legibility.py` and `validate.py`
       both 100.00%.
 
-## Open — one deliberate remainder
+## Open — coverage floor
 
-- The one uncovered arc left in `src/` is
-  `analytics_figures.py` 273→285: the label-skip branch for a status run
-  narrower than 200 canvas px in `evidence_decay_svg`. The builder takes no
-  arguments and its pinned executed sweep produces no run that narrow, so
-  covering the arc honestly means either a second executed decay scenario
-  with a near-boundary window (a shipped-figure change, its own window) or
-  an override parameter added purely for coverage. Neither is worth bending
-  a shipped plate for; the arc is cosmetic (a skipped label on a
-  too-narrow run) and this entry is its record.
+- The enforced coverage gate is the 90% branch-coverage floor in
+  `pyproject.toml` and CI (`--cov-fail-under=90`); the 0.6.2 contract has no
+  zero-uncovered-arc requirement. The `analytics_figures.py` label-skip branch
+  for a status run narrower than 200 canvas px in `evidence_decay_svg` remains
+  a cosmetic gap: the builder takes no arguments and its pinned sweep produces
+  no run that narrow, so covering it would require bending a shipped plate or
+  adding a coverage-only override. Neither is warranted under the current gate.
 
 ## Completed — 2026-07-29 witness surfaces and report envelope
 
@@ -206,10 +204,10 @@ _Last reviewed: 2026-08-01 (verification window)._
 - The legibility floor is measured against the PDF's declared embed width.
   The HTML edition scales figures to the viewport, so its rendered size is not
   bound by anything here; nothing currently measures it.
-- The rendered PDF is untagged, so no figure's registered `alt` string reaches
-  a PDF accessibility tree — the caption is the only description that reaches
-  a reader. Tagging is a renderer concern in the external template engine,
-  not a change this project can make alone.
+- The rendered PDF is untagged, so no figure's registered `alt_text` string
+  reaches a PDF accessibility tree — the caption is the only description that
+  reaches a reader. Tagging is a renderer concern in the external template
+  engine, not a change this project can make alone.
 
 - The two new plates are pinned batteries, not sweeps. The intake plate covers
   every Stage 1 branch the evaluator is written to survive, but a
@@ -227,10 +225,12 @@ These items are not represented as hidden evaluator features:
 - Define a signed or externally anchored assessment envelope if a future public
   release needs tamper evidence. The current registry digest only detects
   disagreement with a known digest.
-- Add a maintained citation/release workflow now that the project is published
-  as its own repository. Nothing in this repository currently mints a DOI or a
-  release record, and no test asserts one; the local gates say nothing about
-  publication.
+- The citation and release surface now exists in `CITATION.cff`,
+  `.zenodo.json`, `docs/publication.md`, and `docs/releases/`, with local
+  metadata and DOI-boundary checks in `tests/test_publication_metadata.py` and
+  `tests/test_release_audit.py`. Verifying an actual external archive record,
+  tag, version, and contents before assigning a DOI remains outside the local
+  gates; the package mints no identifier.
 
 Each open item requires a new evidence contract, tests that can fail, and
 manuscript language that does not overclaim what the adapter establishes.

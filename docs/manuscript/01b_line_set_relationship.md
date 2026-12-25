@@ -22,8 +22,11 @@ Copper records dimensioned finite resource use, outstanding commitments, and
 attributed burdens, not Black's evidence-label declaration burden. Iron compares
 recorded recovery exercises with scenario-specific targets, not Black's clean
 rerun or handoff practice; a comparison is not a prediction of recovery success.
-Violet, Copper, and Iron have access-controlled sources. Membership establishes
-neither installation nor access, and no sibling source is required here.
+[Violet](https://github.com/docxology/violet_line),
+[Copper](https://github.com/docxology/copper_line), and
+[Iron](https://github.com/docxology/iron_line) are public repositories.
+Membership establishes neither installation nor runtime access, and no sibling
+source is required here.
 
 One word is deliberately shared with Red Line, and a reader holding only this
 paper should know the other sense exists. Both papers publish a status spelled

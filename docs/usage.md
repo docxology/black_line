@@ -212,8 +212,11 @@ inventory. For assessment impact use `effective_refresh_queue`: its `items`
 filter applicable practices, undated shadowing, and later fresh declarations;
 its `omissions` retains excluded occurrences with `non_applicable`,
 `shadowed_by_undated`, `superseded_by_newer_declaration`, or
-`no_predicted_surface_change`. Each retained row includes exact before/after
-`transitions` computed through the evaluator at `last_fresh_on` and `stale_on`.
+`no_predicted_surface_change`. A blocking description or a registry with
+structural defects fails closed with `blocking_description` or
+`registry_defects` omissions instead of scheduling or reporting a predicted
+surface change. Each retained row includes exact before/after `transitions`
+computed through the evaluator at `last_fresh_on` and `stale_on`.
 Equal-date duplicates describe the same expiry cohort. Future declarations
 are not counted now but may become usable by a predicted boundary; transitions
 include that effect. A surface can change while the overall word stays fixed.

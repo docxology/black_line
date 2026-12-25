@@ -22,9 +22,12 @@ cannot fail proves nothing about the property it claims to hold.
 
 from __future__ import annotations
 
+import json
+import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 import tomllib
 
@@ -447,3 +450,133 @@ def test_the_ci_workflow_runs_the_documented_validation_contract() -> None:
     for command in expected:
         assert command in workflow, command
     assert "uv run python scripts/check_missing.py" not in workflow
+
+
+# --- installed distribution data resource -----------------------------------
+
+_DIST_NAME = "black_line-0.6.2.dist-info"
+_CONFIG_RESOURCE = "share/black_line/config.yaml"
+
+
+def _write_dist_info(
+    dist_info: Path,
+    package_root: Path,
+    resource_relative: str,
+) -> None:
+    """Write a real distribution record for a copied package layout."""
+
+    dist_info.mkdir(parents=True)
+    (dist_info / "METADATA").write_text(
+        "Metadata-Version: 2.1\nName: black_line\nVersion: 0.6.2\n",
+        encoding="utf-8",
+    )
+    records = [
+        str(path.relative_to(package_root))
+        for path in sorted(package_root.rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts
+    ]
+    records.append(resource_relative)
+    (dist_info / "RECORD").write_text(
+        "".join(f"{name},,\n" for name in records), encoding="utf-8"
+    )
+
+
+def _installed_layout(tmp_path: Path) -> tuple[Path, Path]:
+    """Create a non-src installation layout with wheel-style share data."""
+
+    venv = tmp_path / "venv"
+    site = venv / "lib" / "python3.11" / "site-packages"
+    site.mkdir(parents=True)
+    shutil.copytree(
+        ROOT / "src" / "black_line",
+        site / "black_line",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    config = venv / "share" / "black_line" / "config.yaml"
+    config.parent.mkdir(parents=True)
+    shutil.copy2(ROOT / "docs" / "manuscript" / "config.yaml", config)
+    _write_dist_info(
+        site / _DIST_NAME,
+        site,
+        f"../../../{_CONFIG_RESOURCE}",
+    )
+    return site, config
+
+
+def test_installed_distribution_resource_builds_figures_outside_src(
+    tmp_path: Path,
+) -> None:
+    """Installed wheel data locates geometry and builds outside a src tree."""
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert project["tool"]["setuptools"]["data-files"] == {
+        "share/black_line": ["docs/manuscript/config.yaml"]
+    }
+    if shutil.which("rsvg-convert") is None:
+        pytest.skip("rsvg-convert is required to rasterize the installed figure build")
+    site, config = _installed_layout(tmp_path)
+    output_root = tmp_path / "project"
+    script = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from black_line.figures import build_figures\n"
+        "from black_line.figures.svg import _CONFIG_PATH\n"
+        "generated = build_figures(Path(sys.argv[1]))\n"
+        "print(Path(_CONFIG_PATH).resolve())\n"
+        "print(len(generated))\n"
+    )
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = str(site)
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", script, str(output_root)],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    resolved, count = result.stdout.splitlines()
+    assert resolved == str(config.resolve())
+    assert int(count) > 0
+    registry = output_root / "output" / "figures" / "figure_registry.json"
+    assert registry.is_file()
+    assert json.loads(registry.read_text(encoding="utf-8"))["figures"]
+
+
+def test_installed_figures_reject_mismatched_distribution_metadata(
+    tmp_path: Path,
+) -> None:
+    """Metadata pointing at another package root must fail instead of borrowing."""
+
+    package_root = tmp_path / "package-root"
+    package_root.mkdir()
+    shutil.copytree(
+        ROOT / "src" / "black_line",
+        package_root / "black_line",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    metadata_root = tmp_path / "metadata-root"
+    metadata_root.mkdir()
+    config = tmp_path / "share" / "black_line" / "config.yaml"
+    config.parent.mkdir(parents=True)
+    shutil.copy2(ROOT / "docs" / "manuscript" / "config.yaml", config)
+    _write_dist_info(
+        metadata_root / _DIST_NAME,
+        metadata_root,
+        f"../{_CONFIG_RESOURCE}",
+    )
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = os.pathsep.join((str(package_root), str(metadata_root)))
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", "import black_line.figures.svg"],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "metadata does not match" in result.stderr

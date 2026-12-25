@@ -31,7 +31,9 @@ input, disabled expiry, and dates outside the representable calendar.
 `RefreshQueue` of scheduled expiry items and explanations for exclusions.
 It accounts for applicability and declarations of the same label. An item
 survives only where the evaluator predicts a change in at least one practice's
-typed evidence surfaces.
+typed evidence surfaces. A blocking description or a registry with structural
+defects fails closed: no items are scheduled and every dated occurrence is an
+omission with reason `blocking_description` or `registry_defects`.
 
 See the [analytics recipes](../usage.md#analytics-recipes) and
 [refresh horizon examples](../usage.md#refresh-horizon). [API index](README.md)

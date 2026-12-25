@@ -127,4 +127,8 @@ Copper's dimensioned resource accounting is not Black's evidence-label
 declaration burden. Iron's scenario-bound recorded recovery comparisons are not
 Black's clean rerun or handoff practice and do not guarantee future recovery.
 Neither supplies a compensating score or permission. Violet, Copper, and Iron
-sources are access-controlled; membership does not establish source access.
+are public repositories at
+[Violet](https://github.com/docxology/violet_line),
+[Copper](https://github.com/docxology/copper_line), and
+[Iron](https://github.com/docxology/iron_line); membership does not establish
+installation or runtime access.

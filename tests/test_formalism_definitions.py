@@ -168,7 +168,28 @@ def test_intake_normalization_matches_the_definition() -> None:
     string_field = _assess(WorkAttempt("work", "data", frozenset({"data_origin"})))
     assert any("not a collection" in note for note in string_field.intake_notes)
 
-    # block(W) is exactly "not a string, or strips to empty".
+    # Unicode-scalar intake: surrogate-bearing tokens are dropped with notes,
+    # while a surrogate-bearing description blocks scoring.
+    surrogate = "\ud800"
+    scalar_labelled = _assess(
+        WorkAttempt(
+            "work",
+            frozenset({"data", surrogate}),
+            frozenset({"data_origin", "transform_log", surrogate}),
+        )
+    )
+    assert scalar_labelled.status is AssessmentStatus.ALIGNED, (
+        scalar_labelled.intake_notes
+    )
+    assert len(scalar_labelled.intake_notes) == 2
+    assert all("malformed" in note for note in scalar_labelled.intake_notes)
+    for description in (surrogate, "work\udfff"):
+        blocked = _assess(WorkAttempt(description, frozenset({"data"})))
+        assert blocked.status is AssessmentStatus.NEEDS_REWORK, description
+        assert blocked.findings == (), description
+        assert any("empty or not text" in note for note in blocked.intake_notes)
+
+    # block(W) is exactly "not Unicode-scalar text, or strips to empty".
     for description in ("", "   ", "\n\t", 42, None):
         blocked = _assess(WorkAttempt(description, frozenset({"data"})))
         assert blocked.status is AssessmentStatus.NEEDS_REWORK, description

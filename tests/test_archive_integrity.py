@@ -274,6 +274,17 @@ def test_provenance_factories_and_contract_reject_non_scalar_text(record, field,
     assert field in {diagnostic.field for diagnostic in check.diagnostics}
 
 
+@pytest.mark.parametrize("text", ["\ud800", "\udfff", "claim\ud800"])
+def test_envelope_contract_rejects_non_scalar_scope_claims(record, text):
+    envelope = bl.assessment_envelope(record.assessment, strict=True)
+    changed = replace(
+        envelope, scope_and_nonclaims=envelope.scope_and_nonclaims + (text,)
+    )
+    check = bl.validate_envelope_contract(changed)
+    assert not check.passed
+    assert [item.field for item in check.diagnostics] == ["scope_and_nonclaims"]
+
+
 def test_scalar_unicode_archive_round_trip_preserves_raw_text_and_bytes():
     practice = bl.BlackPractice(
         "méthode😀",

@@ -19,11 +19,47 @@ ROOT = Path(__file__).resolve().parents[2]
 MANUSCRIPT = ROOT / "docs" / "manuscript"
 LEDGER = ROOT / "data" / "formalism_claim_ledger.json"
 
+LABEL_KINDS = {
+    "def": "definition",
+    "prop": "proposition",
+    "thm": "theorem",
+    "lem": "lemma",
+    "cor": "corollary",
+    "rem": "remark",
+    "ax": "axiom",
+    "clm": "claim",
+    "ex": "example",
+}
+
 #: A formalism block opener: ``::: {.definition #def:x title="X"}``.
 _LAB = re.compile(
-    r"^::: \{[^}]*#((?:def|prop|thm|lem|cor|rem|ax|clm|ex):[a-zA-Z0-9_-]+)",
+    r"^::: \{[^}]*#((?:" + "|".join(LABEL_KINDS) + r"):[a-zA-Z0-9_-]+)",
     re.MULTILINE,
 )
+_FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def _without_fenced_code(text: str) -> str:
+    """Drop fenced code blocks so examples are not read as declarations."""
+
+    kept = []
+    fence = ""
+    for line in text.splitlines():
+        match = _FENCE.match(line)
+        if match:
+            marker = match.group(1)
+            if not fence:
+                fence = marker
+            elif marker == fence:
+                fence = ""
+            continue
+        if not fence:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def _declared_labels_in_text(text: str) -> list[str]:
+    return [match.group(1) for match in _LAB.finditer(_without_fenced_code(text))]
 
 
 def declared_labels() -> list[tuple[str, Path]]:
@@ -31,15 +67,15 @@ def declared_labels() -> list[tuple[str, Path]]:
 
     labels: list[tuple[str, Path]] = []
     for path in sorted(MANUSCRIPT.glob("*.md")):
-        for match in _LAB.finditer(path.read_text(encoding="utf-8")):
-            labels.append((match.group(1), path))
+        for label in _declared_labels_in_text(path.read_text(encoding="utf-8")):
+            labels.append((label, path))
     return labels
 
 
 def citation_row(label: str, path: Path) -> dict[str, str]:
     """The declaration the engine's evidence registry reads for one label."""
 
-    kind_word = "definition" if label.startswith("def:") else "proposition"
+    kind_word = LABEL_KINDS[label.split(":", 1)[0]]
     return {
         "claim_id": label.replace(":", "_").replace("-", "_"),
         "kind": "citation",
@@ -95,8 +131,8 @@ def number_rows() -> list[dict[str, object]]:
     ]
 
 
-def build_ledger() -> str:
-    """Derive every claim, write the ledger, and return the summary line."""
+def ledger_document() -> dict[str, object]:
+    """Derive the complete ledger document without writing it."""
 
     labels = declared_labels()
     ordered = [row for row in labels if row[0].startswith("def:")] + [
@@ -104,7 +140,7 @@ def build_ledger() -> str:
     ]
     claims: list[dict[str, object]] = [citation_row(*row) for row in ordered]
     claims += number_rows()
-    doc = {
+    return {
         "schema_version": "1.0",
         "purpose": (
             "Declares the manuscript's formalism-block labels and the package "
@@ -124,6 +160,13 @@ def build_ledger() -> str:
         ),
         "claims": claims,
     }
+
+
+def build_ledger() -> str:
+    """Derive every claim, write the ledger, and return the summary line."""
+
+    doc = ledger_document()
+    claims = doc["claims"]
     LEDGER.write_text(
         json.dumps(doc, indent=1, sort_keys=False) + "\n", encoding="utf-8"
     )

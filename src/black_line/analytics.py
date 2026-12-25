@@ -20,7 +20,13 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
 from .evaluator import evaluate_work, evaluate_with_surfaces
-from .intake import clean_labels, dated_intake, resolve_max_age, resolve_review_date
+from .intake import (
+    clean_labels,
+    dated_intake,
+    is_scalar_text,
+    resolve_max_age,
+    resolve_review_date,
+)
 from .model import (
     AssessmentStatus,
     BlackAssessment,
@@ -30,6 +36,7 @@ from .model import (
     WorkAttempt,
 )
 from .registry import BLACK_PRACTICES
+from .registry_validation import registry_defects
 from .serialization import registry_digest
 
 #: Assessment statuses ordered from least to most complete declaration
@@ -212,12 +219,54 @@ def _required_label_practices(
     return {label: tuple(ids) for label, ids in index.items()}
 
 
-def _refresh_inventory(
-    attempt, practices, as_of, max_evidence_age_days
+def _registry_preflight(practices) -> tuple[tuple[BlackPractice, ...], str | None]:
+    """Normalize a registry and report why it cannot be used, if it cannot."""
+
+    try:
+        practice_set = tuple(practices)
+    except TypeError:
+        return (), "registry_defects"
+    if registry_defects(practice_set):
+        return practice_set, "registry_defects"
+    try:
+        registry_digest(practice_set)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return practice_set, "registry_defects"
+    return practice_set, None
+
+
+def _refresh_preflight(
+    attempt, practices
+) -> tuple[tuple[BlackPractice, ...], str | None]:
+    practice_set, registry_reason = _registry_preflight(practices)
+    if registry_reason is not None:
+        return practice_set, registry_reason
+    description = getattr(attempt, "description", None)
+    if not is_scalar_text(description) or not description.strip():
+        return practice_set, "blocking_description"
+    return practice_set, None
+
+
+def _fail_closed_refresh_queue(
+    attempt, review: date, window: int | None, reason: str
 ) -> RefreshQueue:
-    review = resolve_review_date(as_of)
-    window = resolve_max_age(max_evidence_age_days)
-    required = _required_label_practices(practices)
+    omissions = [
+        OmittedEvidence(row.label, reason, row.occurrence_index, row.raw_label)
+        for row in dated_intake(getattr(attempt, "dated_evidence", ()), review, window)
+    ]
+    return RefreshQueue(
+        (),
+        tuple(sorted(omissions, key=lambda row: (row.label, row.reason))),
+    )
+
+
+def _build_refresh_inventory(
+    attempt,
+    practice_set: tuple[BlackPractice, ...],
+    review: date,
+    window: int | None,
+) -> RefreshQueue:
+    required = _required_label_practices(practice_set)
     items = []
     omissions = []
     reasons = {
@@ -270,6 +319,17 @@ def _refresh_inventory(
     )
 
 
+def _refresh_inventory(
+    attempt, practices, as_of, max_evidence_age_days
+) -> RefreshQueue:
+    review = resolve_review_date(as_of)
+    window = resolve_max_age(max_evidence_age_days)
+    practice_set, reason = _refresh_preflight(attempt, practices)
+    if reason is not None:
+        return _fail_closed_refresh_queue(attempt, review, window, reason)
+    return _build_refresh_inventory(attempt, practice_set, review, window)
+
+
 def refresh_horizon(
     attempt: WorkAttempt,
     *,
@@ -299,15 +359,19 @@ def effective_refresh_queue(
     as_of: str | date,
     max_evidence_age_days: int | None,
 ) -> RefreshQueue:
-    practice_set = tuple(practices)
-    inventory = _refresh_inventory(attempt, practice_set, as_of, max_evidence_age_days)
+    review = resolve_review_date(as_of)
+    window = resolve_max_age(max_evidence_age_days)
+    practice_set, reason = _refresh_preflight(attempt, practices)
+    if reason is not None:
+        return _fail_closed_refresh_queue(attempt, review, window, reason)
+    inventory = _build_refresh_inventory(attempt, practice_set, review, window)
     tags, _ = clean_labels(getattr(attempt, "tags", None), "tag")
     applicable = _required_label_practices(p for p in practice_set if p.tags & tags)
     declared, _ = clean_labels(getattr(attempt, "evidence", None), "evidence")
     occurrences = dated_intake(
         getattr(attempt, "dated_evidence", ()),
-        resolve_review_date(as_of),
-        resolve_max_age(max_evidence_age_days),
+        review,
+        window,
     )
     undated = declared | frozenset(
         row.label for row in occurrences if row.category == "undated"

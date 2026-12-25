@@ -198,7 +198,7 @@ def validate_envelope_contract(envelope: AssessmentEnvelope) -> EnvelopeValidati
     require(
         "scope_and_nonclaims",
         isinstance(claims, tuple)
-        and all(isinstance(claim, str) and bool(claim.strip()) for claim in claims)
+        and all(is_scalar_text(claim) and bool(claim.strip()) for claim in claims)
         and all(claim in claims for claim in SCOPE_AND_NONCLAIMS),
     )
     return EnvelopeValidation(tuple(diagnostics))
@@ -252,7 +252,10 @@ __all__ = [
     "BLACK_LINE_ID",
     "ENVELOPE_SCHEMA",
     "SCOPE_AND_NONCLAIMS",
+    "EnvelopeDiagnostic",
+    "EnvelopeValidation",
     "assessment_envelope",
     "canonical_envelope",
     "envelope_matches_assessment",
+    "validate_envelope_contract",
 ]

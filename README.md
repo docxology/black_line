@@ -156,15 +156,15 @@ Register, which co-registers report envelopes without aggregation:
 - [Red Line](https://github.com/docxology/red_line) — the cognitive-security registry of self-assessments
 - [White Line](https://github.com/docxology/white_line) — the absence and omission ledger
 - [Silver Line](https://github.com/docxology/silver_line) — the memory-and-succession instrument
-- Violet Line — affected-party consent (access-controlled source; see the Line Set declaration)
+- [Violet Line](https://github.com/docxology/violet_line) — affected-party consent
 - [Blue Line](https://github.com/docxology/blue_line) — the stewardship instrument for maintained commitments
 - [Green Line](https://github.com/docxology/green_line) — the capacity-under-development instrument
-- Copper Line — dimensioned finite resource use, outstanding commitments, and attributed burdens (access-controlled source)
-- Iron Line — recorded recovery exercises compared with scenario-specific targets (access-controlled source)
+- [Copper Line](https://github.com/docxology/copper_line) — dimensioned finite resource use, outstanding commitments, and attributed burdens
+- [Iron Line](https://github.com/docxology/iron_line) — recorded recovery exercises compared with scenario-specific targets
 - [The Line Set](https://github.com/docxology/line_set) — the cross-line set reader holding instruments apart
 - [The Witness Register](https://github.com/docxology/witness_register) — co-registration without aggregation
 
 Copper's resource quantities are not Black's evidence-label declaration burden.
 Iron's recovery comparisons are not Black's clean-rerun or handoff practice and
 do not predict recovery success. Membership does not establish installation or
-source access; no sibling is a runtime dependency.
+runtime access; no sibling is a runtime dependency.

@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 
 import pytest
@@ -7,6 +8,22 @@ import black_line as bl
 
 def attempt(*items, evidence=frozenset(), tags=frozenset({"data"})):
     return bl.WorkAttempt("review declaration", tags, evidence, items)
+
+
+class BrokenCanonicalPractice(bl.BlackPractice):
+    """Adversarial record used to prove digest failures fail closed."""
+
+    def canonical(self) -> dict[str, object]:
+        raise TypeError("canonical record failure")
+
+
+BROKEN_CANONICAL = BrokenCanonicalPractice(
+    "broken-canonical",
+    "Broken canonical",
+    "A record whose canonical form raises.",
+    frozenset({"data"}),
+    ("data_origin",),
+)
 
 
 @pytest.mark.parametrize("label", ["data_origin", "DATA_ORIGIN", " DATA_ORIGIN "])
@@ -120,6 +137,78 @@ def test_finding_2_effective_queue_preserves_excluded_observations(case):
         )[1]
         assert before != after
         assert row.transitions == tuple((a, b) for a, b in zip(before, after) if a != b)
+
+
+@pytest.mark.parametrize("description", ["", "   ", None, "\ud800"])
+def test_blocked_attempt_fails_closed_in_refresh_views(description):
+    work = bl.WorkAttempt(
+        description,
+        frozenset({"data"}),
+        dated_evidence=(bl.EvidenceItem("data_origin", "2026-07-01"),),
+    )
+    kw = dict(as_of="2026-07-18", max_evidence_age_days=30)
+    queue = bl.effective_refresh_queue(work, **kw)
+    assert queue.items == ()
+    omitted = [(row.label, row.reason) for row in queue.omissions]
+    assert omitted == [("data_origin", "blocking_description")]
+    assert bl.refresh_horizon(work, **kw) == ()
+    omitted = [
+        (row.label, row.reason) for row in bl.refresh_horizon_omissions(work, **kw)
+    ]
+    assert omitted == [("data_origin", "blocking_description")]
+
+
+@pytest.mark.parametrize(
+    "registry",
+    [
+        None,
+        (object(),),
+        (
+            replace(
+                bl.BLACK_PRACTICES[0],
+                id="bad-tags",
+                tags=["data"],
+            ),
+        ),
+        (
+            replace(
+                bl.BLACK_PRACTICES[0],
+                id="bad-evidence",
+                required_evidence=None,
+            ),
+        ),
+        (BROKEN_CANONICAL,),
+    ],
+)
+def test_registry_defects_fail_closed_before_refresh_classification(registry):
+    work = attempt(bl.EvidenceItem("data_origin", "2026-07-01"))
+    kw = dict(as_of="2026-07-18", max_evidence_age_days=30)
+    queue = bl.effective_refresh_queue(work, practices=registry, **kw)
+    assert queue.items == ()
+    omitted = [(row.label, row.reason) for row in queue.omissions]
+    assert omitted == [("data_origin", "registry_defects")]
+    assert bl.refresh_horizon(work, practices=registry, **kw) == ()
+    omitted = [
+        (row.label, row.reason)
+        for row in bl.refresh_horizon_omissions(work, practices=registry, **kw)
+    ]
+    assert omitted == [("data_origin", "registry_defects")]
+
+
+def test_registry_defects_take_precedence_over_blocking_description():
+    work = bl.WorkAttempt(
+        "",
+        frozenset({"data"}),
+        dated_evidence=(bl.EvidenceItem("data_origin", "2026-07-01"),),
+    )
+    queue = bl.effective_refresh_queue(
+        work,
+        practices=(object(),),
+        as_of="2026-07-18",
+        max_evidence_age_days=30,
+    )
+    assert queue.items == ()
+    assert [row.reason for row in queue.omissions] == ["registry_defects"]
 
 
 @pytest.mark.parametrize(

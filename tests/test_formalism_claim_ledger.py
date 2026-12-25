@@ -20,8 +20,10 @@ import json
 import re
 from pathlib import Path
 
+from black_line import formalism_ledger
 from black_line.figures.horizon_figures import horizon_rows
 from black_line.figures.scenarios import LATTICE_SEED
+from black_line.formalism_ledger import LABEL_KINDS, citation_row, ledger_document
 
 ROOT = Path(__file__).resolve().parent.parent
 MANUSCRIPT = ROOT / "docs" / "manuscript"
@@ -113,6 +115,53 @@ def test_ledger_claim_ids_are_unique() -> None:
     rows = _ledger()["claims"]
 
     assert len({row["claim_id"] for row in rows}) == len(rows)
+
+
+def test_committed_ledger_is_exactly_the_generated_document() -> None:
+    """The full tracked ledger, not only labels and numbers, matches the generator."""
+
+    expected = json.dumps(ledger_document(), indent=1, sort_keys=False) + "\n"
+    assert LEDGER.read_text(encoding="utf-8") == expected
+
+
+def test_citation_rows_name_every_supported_block_kind() -> None:
+    """Non-definition/proposition labels are not mislabeled as propositions."""
+
+    expected = {
+        "def": "definition",
+        "prop": "proposition",
+        "thm": "theorem",
+        "lem": "lemma",
+        "cor": "corollary",
+        "rem": "remark",
+        "ax": "axiom",
+        "clm": "claim",
+        "ex": "example",
+    }
+    assert LABEL_KINDS == expected
+    for prefix, kind_word in expected.items():
+        row = citation_row(f"{prefix}:sample", Path("03b_formalism.md"))
+        assert row["source"] == (
+            f"docs/manuscript/03b_formalism.md: {kind_word} "
+            "block declared with this label"
+        )
+
+
+def test_declared_labels_ignore_fenced_code_blocks() -> None:
+    """A block-looking example inside a fence is not a manuscript declaration."""
+
+    sample = (
+        "```markdown\n"
+        '::: {.definition #def:inside-fence title="Example"}\n'
+        ":::\n"
+        "```\n"
+        '::: {.theorem #thm:outside title="Real"}\n'
+        ":::\n"
+        "~~~\n"
+        '::: {.definition #def:tilde-inside title="Example"}\n'
+        "~~~\n"
+    )
+    assert formalism_ledger._declared_labels_in_text(sample) == ["thm:outside"]
 
 
 def test_number_rows_match_the_running_package() -> None:

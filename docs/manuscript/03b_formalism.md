@@ -114,18 +114,18 @@ settings before materializing the registry or interpreting attempt dates.
 ::: {.definition #def:intake title="Intake normalization"}
 *Stage 1* normalizes hostile or malformed input into declarations plus review
 notes rather than raising. A declared label collection $X$ is normalized by
-$$\mathrm{clean}(X) = \{\, \mathrm{lower}(\mathrm{strip}(t)) : t \in X,\ t \text{ a non-blank string}\,\},$$
+$$\mathrm{clean}(X) = \{\, \mathrm{lower}(\mathrm{strip}(t)) : t \in X,\ t \text{ a non-blank Unicode-scalar string}\,\},$$
 and every dropped token, non-collection field, or string-valued field is
 recorded as an intake note. The *blocking predicate* is
-$$\mathrm{block}(W) \equiv \neg\,\mathrm{isstr}(\mathrm{desc}) \ \lor\ \mathrm{strip}(\mathrm{desc}) = \varepsilon.$$
+$$\mathrm{block}(W) \equiv \neg\,\mathrm{is\_scalar\_text}(\mathrm{desc}) \ \lor\ \mathrm{strip}(\mathrm{desc}) = \varepsilon.$$
 :::
 
 ::: {.definition #def:freshness title="Freshness partition"}
 *Stage 2* splits the dated evidence $D$, at review date $d$ under window
 $\omega$, into a fresh set and a stale set:
 
-- a record whose label is missing or is not a non-blank string is dropped with a
-  note;
+- a record whose label is missing or is not a non-blank Unicode-scalar string is
+  dropped with a note;
 - an undated item $(\ell, \bot)$ contributes $\ell$ to *fresh*;
 - an item dated $\tau > d$ (future) or with an unparseable $\tau$ is counted in
   neither set and is surfaced as a note;

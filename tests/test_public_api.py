@@ -23,6 +23,26 @@ def test_version_marker_is_a_string() -> None:
     assert black_line.__version__
 
 
+def test_envelope_module_exports_its_whole_surface() -> None:
+    from black_line import envelope
+
+    expected = {
+        "AssessmentEnvelope",
+        "BLACK_LINE_ID",
+        "ENVELOPE_SCHEMA",
+        "SCOPE_AND_NONCLAIMS",
+        "EnvelopeDiagnostic",
+        "EnvelopeValidation",
+        "assessment_envelope",
+        "canonical_envelope",
+        "envelope_matches_assessment",
+        "validate_envelope_contract",
+    }
+    assert expected == set(envelope.__all__)
+    for name in envelope.__all__:
+        assert getattr(envelope, name) is getattr(black_line, name)
+
+
 def test_models_module_is_a_public_alias() -> None:
     from black_line import models
 

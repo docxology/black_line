@@ -97,6 +97,23 @@ def test_every_script_fails_closed_on_multiple_unexpected_arguments(
     assert result.returncode == 2
 
 
+def test_formalism_ledger_script_reproduces_the_committed_ledger(
+    tmp_path: Path,
+) -> None:
+    """The generator's full output must equal the tracked ledger byte for byte."""
+
+    root = _sandbox(tmp_path)
+    result = _run(SCRIPTS / "gen_formalism_ledger.py", root=root)
+    assert result.returncode == 0, result.stderr
+    generated = (root / "data" / "formalism_claim_ledger.json").read_text(
+        encoding="utf-8"
+    )
+    committed = (ROOT / "data" / "formalism_claim_ledger.json").read_text(
+        encoding="utf-8"
+    )
+    assert generated == committed
+
+
 @pytest.mark.parametrize("script", SCRIPT_PATHS, ids=lambda path: path.name)
 def test_the_guard_is_what_rejects_and_not_an_import_error(
     script: Path, tmp_path: Path, request: pytest.FixtureRequest
