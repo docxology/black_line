@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  validate-matrix:
+    name: validate (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -54,3 +55,12 @@ jobs:
 
       - name: Check generated API index
         run: uv run --no-sync python scripts/build_api_docs.py --check
+
+  validate:
+    name: validate
+    needs: validate-matrix
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all matrix validation jobs to pass
+        run: test "${{ needs.validate-matrix.result }}" = "success"
