@@ -1,6 +1,6 @@
 # Getting started
 
-Source archive (v0.6.1): Black Line — Daniel Ari Friedman. Zenodo source ZIP · Cite current source · Python API
+Current source version: 0.6.2 (Black Line — Daniel Ari Friedman). [Cite current source](../publication.md) · [Python API](../api/README.md).
 
 ## Run the local checks
 

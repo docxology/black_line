@@ -11,8 +11,9 @@ are reusing.
   `docs/manuscript/` and the retained snapshots in
   `docs/releases/legacy-manuscript/`, everything under `data/`, `.agents/`, and
   `.github/`, the root files `README.md`, `AGENTS.md`, `CHANGELOG.md`,
-  `CITATION.cff`, `.zenodo.json`, `.gitignore`, `.python-version`, and this
-  `LICENSE`, and the generated figures — are licensed under **Creative Commons
+  `CITATION.cff`, `.zenodo.json`, `.gitignore`, `.python-version`,
+  `CONTRIBUTING.md`, `codemeta.json`, `compliance_profile.yaml`, `run.sh`, and
+  this `LICENSE`, and the generated figures — are licensed under **Creative Commons
   Attribution 4.0 International (CC BY 4.0)**. The authoritative legal code is
   published by Creative Commons at
   <https://creativecommons.org/licenses/by/4.0/legalcode> and is referenced
