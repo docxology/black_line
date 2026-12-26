@@ -4,6 +4,9 @@
   gates and PDF digest. See the [retained manuscript guide](legacy-manuscript/README.md)
   for the separately deposited August 2 PDF.
 - [v0.5.0](v0.5.0.md) records the October review disposition and compatibility decisions.
+- [v0.6.0](v0.6.0.md), [v0.6.1](v0.6.1.md), and [v0.6.2](v0.6.2.md) summarize the
+  November source changes; 0.6.2 is the current source version and the 0.6.1
+  Zenodo source archive remains the last verified archive reference.
 
 Use the [changelog](../../CHANGELOG.md) for the version history and the
 [publication guide](../publication.md) for citation and archive verification.
