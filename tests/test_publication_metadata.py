@@ -192,6 +192,10 @@ CC_FILES = frozenset(
         ".gitignore",
         ".python-version",
         "LICENSE",
+        "CONTRIBUTING.md",
+        "codemeta.json",
+        "compliance_profile.yaml",
+        "run.sh",
     }
 )
 
