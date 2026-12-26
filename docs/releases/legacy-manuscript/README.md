@@ -10,7 +10,9 @@ paths in [commit `63e2e5e`](https://github.com/docxology/black_line/commit/63e2e
 [Commit `4b20305`](https://github.com/docxology/black_line/commit/4b203050adc812e86e77eee1297ddb1894c7ab4b)
 moved both to this directory without changing their contents. Their original
 authorship and build history before the public import remain unverified. The
-figure paths and cross-references retain the earlier layout. Use the
+figure paths and cross-references retain the earlier layout; the
+[legacy assets note](ASSETS.md) maps each archived reference to its current
+repository target without byte-editing either snapshot. Use the
 [maintained manuscript](../../manuscript/README.md) for the
 [current render procedure](../../development.md#render-and-validate-the-manuscript).
 

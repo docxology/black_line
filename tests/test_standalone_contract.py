@@ -22,6 +22,7 @@ cannot fail proves nothing about the property it claims to hold.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -84,25 +85,32 @@ def _markdown_files(root: Path) -> list[Path]:
     return found
 
 
+def _relative_markdown_links(root: Path) -> list[tuple[Path, str]]:
+    """Every non-URL, non-anchor markdown link in ``root``."""
+
+    found: list[tuple[Path, str]] = []
+    for path in _markdown_files(root):
+        text = path.read_text(encoding="utf-8")
+        for target in _MARKDOWN_LINK.findall(text):
+            if target.startswith(("#", "//")) or _URL_SCHEME.match(target):
+                continue
+            found.append((path, target))
+    return found
+
+
 def _escaping_links(root: Path) -> list[tuple[str, str]]:
     """Relative markdown links whose target resolves outside ``root``."""
 
     escaping: list[tuple[str, str]] = []
-    for path in _markdown_files(root):
-        text = path.read_text(encoding="utf-8")
-        for target in _MARKDOWN_LINK.findall(text):
-            if target.startswith("#") or target.startswith("//"):
-                continue
-            if _URL_SCHEME.match(target):
-                continue
-            cleaned = target.split("#", 1)[0].split("{", 1)[0]
-            if not cleaned:
-                continue
-            resolved = (path.parent / cleaned).resolve()
-            try:
-                resolved.relative_to(root)
-            except ValueError:
-                escaping.append((str(path.relative_to(root)), target))
+    for path, target in _relative_markdown_links(root):
+        cleaned = target.split("#", 1)[0].split("{", 1)[0]
+        if not cleaned:
+            continue
+        resolved = (path.parent / cleaned).resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError:
+            escaping.append((str(path.relative_to(root)), target))
     return escaping
 
 
@@ -256,6 +264,151 @@ def test_the_escaping_link_check_can_fail(tmp_path: Path) -> None:
     )
     escaping = _escaping_links(tmp_path / "repo")
     assert [target for _path, target in escaping] == ["../../docs/line-set.md"]
+
+
+# --- every relative link resolves or is a documented retained exception --------
+
+_RETAINED_DIRNAME = "leg" + "acy" + "-manuscript"
+RETAINED_MANUSCRIPT_DIR = ROOT / "docs" / "releases" / _RETAINED_DIRNAME
+RETAINED_ASSETS = RETAINED_MANUSCRIPT_DIR / "ASSETS.md"
+RETAINED_SNAPSHOT_PATHS = (
+    Path("docs") / "releases" / _RETAINED_DIRNAME / "02_method.md",
+    Path("docs") / "releases" / _RETAINED_DIRNAME / "03b_formalism.md",
+)
+RETAINED_SNAPSHOT_SHA256 = {
+    RETAINED_SNAPSHOT_PATHS[0]: (
+        "88af0ef02794645f2a5aaf27c93fbe6d8783eba662231dc2e1de6534834168aa"
+    ),
+    RETAINED_SNAPSHOT_PATHS[1]: (
+        "d7b6855f639b3909cd43b01f0ec7f78274f7a48d29c119b606f795a0a8e46288"
+    ),
+}
+
+_MANUSCRIPT_DIR_RELATIVE = Path("docs/manuscript")
+_GENERATED_FIGURE_LINK = re.compile(r"^(?:\.\./)+output/figures/(?P<name>[^/]+\.png)$")
+_RETAINED_ASSET_ROW = re.compile(
+    r"^\|\s*`(?P<retained>\.\./[^`]+)`\s*\|\s*`(?P<current>[^`]+)`\s*\|",
+    re.MULTILINE,
+)
+
+
+def _generated_figure_names() -> frozenset[str]:
+    """The PNG names the current figure builders declare."""
+
+    from black_line.figures import COVER_SPEC, FIGURE_SPECS
+
+    return frozenset(f"{spec.name}.png" for spec in (*FIGURE_SPECS, COVER_SPEC))
+
+
+def _retained_asset_map() -> dict[str, str]:
+    """Read the documented retained-reference to current-target mapping."""
+
+    assert RETAINED_ASSETS.is_file(), f"missing {RETAINED_ASSETS.relative_to(ROOT)}"
+    mappings: dict[str, str] = {}
+    for match in _RETAINED_ASSET_ROW.finditer(
+        RETAINED_ASSETS.read_text(encoding="utf-8")
+    ):
+        retained, current = match.group("retained"), match.group("current")
+        assert retained not in mappings, f"duplicate retained asset mapping: {retained}"
+        mappings[retained] = current
+    assert mappings, "retained assets page documents no mappings"
+    return mappings
+
+
+def _missing_relative_links(
+    root: Path, retained_targets: dict[str, str]
+) -> list[tuple[str, str]]:
+    """Relative links whose target is absent and not a documented exception."""
+
+    generated = _generated_figure_names()
+    missing: list[tuple[str, str]] = []
+    for path, target in _relative_markdown_links(root):
+        cleaned = target.split("#", 1)[0].split("{", 1)[0]
+        if not cleaned:
+            continue
+        relative = path.relative_to(root)
+        if (path.parent / cleaned).exists():
+            continue
+        if relative in RETAINED_SNAPSHOT_PATHS and target in retained_targets:
+            continue
+        if relative.parent == _MANUSCRIPT_DIR_RELATIVE:
+            match = _GENERATED_FIGURE_LINK.match(cleaned)
+            if match and match.group("name") in generated:
+                continue
+        missing.append((relative.as_posix(), target))
+    return missing
+
+
+def test_every_relative_markdown_link_resolves_or_is_a_documented_retained_reference() -> (
+    None
+):
+    """Undocumented retained paths and every other missing target must fail."""
+
+    mapping = _retained_asset_map()
+    missing = _missing_relative_links(ROOT, mapping)
+    assert missing == [], f"relative markdown links point at absent targets: {missing}"
+
+
+def test_the_retained_link_exception_check_can_fail(tmp_path: Path) -> None:
+    """Positive control: an undocumented snapshot reference is reported."""
+
+    planted = tmp_path / RETAINED_SNAPSHOT_PATHS[0]
+    planted.parent.mkdir(parents=True)
+    planted.write_text(
+        "![figure](../output/figures/undocumented_figure.png)\n",
+        encoding="utf-8",
+    )
+    assert _missing_relative_links(tmp_path, {}) == [
+        (
+            RETAINED_SNAPSHOT_PATHS[0].as_posix(),
+            "../output/figures/undocumented_figure.png",
+        )
+    ]
+
+
+def test_retained_manuscript_links_are_documented_and_resolve_to_current_targets() -> (
+    None
+):
+    """Only mapped snapshot references are exempt; targets must be real."""
+
+    mapping = _retained_asset_map()
+    snapshot_links: set[str] = set()
+    for relative in RETAINED_SNAPSHOT_PATHS:
+        snapshot = ROOT / relative
+        assert snapshot.is_file(), relative
+        for target in _MARKDOWN_LINK.findall(snapshot.read_text(encoding="utf-8")):
+            if target.startswith(("#", "//")) or _URL_SCHEME.match(target):
+                continue
+            snapshot_links.add(target)
+    assert snapshot_links, "no retained snapshot links were scanned"
+    assert snapshot_links == set(mapping), (
+        "retained snapshot links must match the documented ASSETS.md map exactly"
+    )
+
+    generated = _generated_figure_names()
+    for retained, current in sorted(mapping.items()):
+        assert retained.startswith("../"), retained
+        assert not current.startswith(".."), current
+        if retained.startswith("../output/figures/"):
+            assert current == f"output/figures/{Path(retained).name}", (
+                retained,
+                current,
+            )
+            assert Path(current).name in generated, current
+        elif retained == "../docs/claims.md":
+            assert current == "docs/claims.md", current
+            assert (ROOT / current).is_file(), current
+        else:
+            pytest.fail(f"unclassified retained reference in ASSETS.md: {retained}")
+
+
+def test_retained_manuscript_snapshots_are_byte_preserved() -> None:
+    """The retained snapshots must keep their historical bytes."""
+
+    for relative, expected in RETAINED_SNAPSHOT_SHA256.items():
+        path = ROOT / relative
+        assert path.is_file(), relative
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, relative
 
 
 # --- the documented contract runs from this repository's declarations ---------

@@ -18,6 +18,8 @@ ZENODO = ROOT / ".zenodo.json"
 CONFIG = ROOT / "docs" / "manuscript" / "config.yaml"
 LICENSE = ROOT / "LICENSE"
 PUBLICATION = ROOT / "docs" / "publication.md"
+README = ROOT / "README.md"
+RELEASES = ROOT / "docs" / "releases"
 
 SELF = "black_line"
 SIBLINGS = ("red_line", "golden_line", "white_line", "line_set", "witness_register")
@@ -52,6 +54,55 @@ def test_the_four_version_statements_agree() -> None:
     assert _cff_field("version") == __version__
     assert zenodo["version"] == __version__
     assert _config_paper_version() == __version__
+
+
+def test_readme_states_current_version_and_marks_the_archive_historical() -> None:
+    """The README header must not label the 0.6.1 ZIP as the current archive."""
+
+    readme = README.read_text(encoding="utf-8")
+    header = "\n".join(readme.splitlines()[:8])
+    assert f"Current source version: {__version__}" in header
+    assert "](CHANGELOG.md)" in header
+    archive_lines = [
+        line for line in readme.splitlines() if "10.5281/zenodo.24069415" in line
+    ]
+    assert archive_lines, "README must retain the historical 0.6.1 source ZIP DOI"
+    for line in archive_lines:
+        lowered = line.lower()
+        assert "last deposited source archive" in lowered, line
+        assert "historical" in lowered, line
+    assert "**Source archive (v0.6.1):**" not in readme
+
+
+def test_publication_guide_matches_current_source_and_deposited_archive_wording() -> (
+    None
+):
+    publication = PUBLICATION.read_text(encoding="utf-8")
+    assert f"For source version {__version__}" in publication
+    assert "Last deposited source archive" in publication
+    assert "10.5281/zenodo.24069415" in publication
+
+
+def test_v06_release_records_are_linked_and_fact_bounded() -> None:
+    readme = (RELEASES / "README.md").read_text(encoding="utf-8")
+    for version in ("0.6.0", "0.6.1", "0.6.2"):
+        record = RELEASES / f"v{version}.md"
+        assert record.is_file(), record
+        assert f"](v{version}.md)" in readme, version
+        text = record.read_text(encoding="utf-8")
+        assert f"Black Line {version}" in text, version
+        assert f"`v{version}`" in text, version
+
+
+def test_v06_release_records_do_not_assign_unrecorded_dois() -> None:
+    doi = re.compile(r"10\.5281/zenodo\.\d+")
+    assert not doi.findall((RELEASES / "v0.6.0.md").read_text(encoding="utf-8"))
+    assert set(doi.findall((RELEASES / "v0.6.1.md").read_text(encoding="utf-8"))) == {
+        "10.5281/zenodo.24069415"
+    }
+    assert set(doi.findall((RELEASES / "v0.6.2.md").read_text(encoding="utf-8"))) <= {
+        "10.5281/zenodo.24069415"
+    }
 
 
 def test_the_citation_names_this_repository_exactly() -> None:
