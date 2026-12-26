@@ -76,7 +76,8 @@ from .serialization import (
     canonical_registry,
     registry_digest,
 )
-from .version import __version__
+
+__version__ = "0.6.2"
 
 __all__ = [
     "EvaluationRecord",
