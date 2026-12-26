@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  validate-matrix:
+    name: validate (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -51,3 +52,12 @@ jobs:
 
       - name: Check generated figure contract
         run: uv run python scripts/check_figures.py
+
+  validate:
+    name: validate
+    needs: validate-matrix
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all matrix validation jobs to pass
+        run: test "${{ needs.validate-matrix.result }}" = "success"
