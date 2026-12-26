@@ -4,6 +4,7 @@ Run these checks from a clean checkout:
 
 ```bash
 python -m pytest -q
+uv run python scripts/build_api_docs.py --check
 ```
 
 | Surface | Verified by |
@@ -12,6 +13,7 @@ python -m pytest -q
 | Manuscript sources | files listed in `docs/manuscript/config.yaml` exist, are non-empty, and contain no unresolved placeholders |
 | Documentation | `docs/` pages and local links resolve |
 | Versioning | version `0.6.2` is consistent across metadata files |
+| API index | `uv run python scripts/build_api_docs.py --check` confirms `docs/api/index.md` matches the package source |
 
 ## Expected results
 

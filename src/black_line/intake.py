@@ -12,12 +12,28 @@ def is_scalar_text(value: object) -> bool:
     )
 
 
+def _parse_exact_iso_date(value: str) -> date:
+    """Parse exactly ASCII ``YYYY-MM-DD``, not Python's broad ISO grammar."""
+    if (
+        len(value) != 10
+        or value[4] != "-"
+        or value[7] != "-"
+        or any(
+            character < "0" or character > "9"
+            for index, character in enumerate(value)
+            if index not in (4, 7)
+        )
+    ):
+        raise ValueError("expected an ASCII YYYY-MM-DD calendar date")
+    return date.fromisoformat(value)
+
+
 def resolve_review_date(as_of: str | date | None) -> date:
     if as_of is None:
         return date.today()
     if isinstance(as_of, str):
         try:
-            return date.fromisoformat(as_of)
+            return _parse_exact_iso_date(as_of)
         except ValueError as exc:
             raise ValueError("as_of must be an ISO date in YYYY-MM-DD form") from exc
     if isinstance(as_of, datetime) or not isinstance(as_of, date):
@@ -76,7 +92,9 @@ def dated_intake(
             rows.append(DatedIntake(index, raw_label, label, None, "undated"))
             continue
         try:
-            noted = date.fromisoformat(noted_on)
+            if not isinstance(noted_on, str):
+                raise TypeError("noted_on must be text")
+            noted = _parse_exact_iso_date(noted_on)
         except (TypeError, ValueError):
             rows.append(DatedIntake(index, raw_label, label, None, "unreadable"))
             continue

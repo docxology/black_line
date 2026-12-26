@@ -1,11 +1,12 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "black_line"
 version = "0.6.2"
-license = "MIT"
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE"]
 description = "A positive practice instrument for concise, inspectable, revisable work"
 authors = [{name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"}]
 requires-python = ">=3.11"

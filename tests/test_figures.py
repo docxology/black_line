@@ -518,3 +518,44 @@ def test_the_detection_plate_follows_the_executed_battery() -> None:
     # their planted description, which appears only in the row band.
     for _label, planted, _results in rows[3:]:
         assert f">{planted}</text>" not in narrowed, planted
+
+
+def test_generated_figure_gate_rejects_corrupt_and_truncated_artifacts(
+    tmp_path: Path,
+) -> None:
+    _bundle(tmp_path)
+    figures = tmp_path / "output" / "figures"
+    png = figures / "black_practice_wires.png"
+    original_png = png.read_bytes()
+    png.write_bytes(original_png[:24])
+    errors = validate_generated_figures(tmp_path)
+    assert any("truncated PNG" in error and png.name in error for error in errors)
+
+    png.write_bytes(original_png)
+    svg = figures / "black_practice_wires.svg"
+    original_svg = svg.read_text(encoding="utf-8")
+    svg.write_text(original_svg[:-20], encoding="utf-8")
+    errors = validate_generated_figures(tmp_path)
+    assert any(
+        "invalid or truncated SVG" in error and svg.name in error for error in errors
+    )
+
+    svg.write_text(original_svg, encoding="utf-8")
+    png.write_bytes(b"not a png")
+    errors = validate_generated_figures(tmp_path)
+    assert any(
+        "invalid PNG signature" in error and png.name in error for error in errors
+    )
+
+
+def test_generated_figure_gate_rejects_unexpected_stale_files(tmp_path: Path) -> None:
+    _bundle(tmp_path)
+    stale = tmp_path / "output" / "figures" / "stale_extra.png"
+    stale.write_bytes(b"x")
+    errors = validate_generated_figures(tmp_path)
+    assert any(
+        "unexpected stale figure file" in error and "stale_extra.png" in error
+        for error in errors
+    )
+    stale.unlink()
+    assert validate_generated_figures(tmp_path) == []

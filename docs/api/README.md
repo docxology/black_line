@@ -11,7 +11,10 @@ from a Python 3.11 or newer environment.
 | Archive, replay, and exchange retained assessments | [Archives and transport](archives.md) |
 | Validate the registry or build figures and manuscript artifacts | [Project tooling](tooling.md) |
 
-The [usage guide](../usage.md) provides complete examples. The
+The generated [API index](index.md) lists every public module, exported
+symbol, and definition with its signature; regenerate it with
+`uv run python scripts/build_api_docs.py --write` and verify it with
+`--check`. The [usage guide](../usage.md) provides complete examples. The
 [claim ledger](../claims.md) states what the instrument can establish.
 A status describes declaration coverage under the supplied registry and review
 date. Human review remains responsible for evidence quality and judgment.
