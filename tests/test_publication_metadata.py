@@ -280,3 +280,45 @@ def test_no_absolute_local_path_is_shipped() -> None:
         if _home_parent in content:
             offenders.append(str(path.relative_to(ROOT)))
     assert not offenders, f"absolute local paths in: {offenders}"
+
+
+def test_codemeta_matches_pyproject_and_citation_metadata() -> None:
+    codemeta = json.loads((ROOT / "codemeta.json").read_text(encoding="utf-8"))
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert codemeta["name"] == SELF
+    assert codemeta["version"] == __version__
+    assert f'version = "{__version__}"' in pyproject
+    assert codemeta["codeRepository"] == f"https://github.com/docxology/{SELF}"
+    assert codemeta["license"] == [
+        "https://spdx.org/licenses/MIT",
+        "https://spdx.org/licenses/CC-BY-4.0",
+    ]
+    assert (
+        codemeta["description"]
+        == "A positive practice instrument for concise, inspectable, revisable work"
+    )
+    assert codemeta["datePublished"] == _cff_field("date-released")
+    assert "dateCreated" not in codemeta
+
+
+def test_zenodo_peer_relations_mark_only_line_set_as_part_of() -> None:
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    relations = {
+        item["identifier"]: item["relation"]
+        for item in zenodo["related_identifiers"]
+        if item["scheme"] == "url"
+    }
+    for peer in ("red_line", "golden_line", "white_line"):
+        assert relations[f"https://github.com/docxology/{peer}"] == "references"
+    assert relations["https://github.com/docxology/line_set"] == "isPartOf"
+
+
+def test_the_license_listing_names_every_cc_metadata_file_under_the_root() -> None:
+    license_text = LICENSE.read_text(encoding="utf-8")
+    for filename in (
+        "CONTRIBUTING.md",
+        "codemeta.json",
+        "compliance_profile.yaml",
+        "run.sh",
+    ):
+        assert f"`{filename}`" in license_text, filename

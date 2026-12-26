@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from black_line import (
@@ -44,6 +45,34 @@ def _configured_cover_image(config_path: Path) -> str | None:
             if re.match(r"\s{0,2}\S", line):
                 in_cover = False
     return None
+
+
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_IEND = b"IEND\xaeB`\x82"
+
+
+def _artifact_errors(path: Path, suffix: str) -> list[str]:
+    """Reject a missing, empty, corrupt, or truncated generated artifact."""
+
+    if not path.is_file():
+        return [f"missing generated figure file: {path}"]
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        return [f"cannot read generated figure file {path}: {exc}"]
+    if not data:
+        return [f"empty generated figure file: {path}"]
+    if suffix == ".png":
+        if not data.startswith(PNG_SIGNATURE):
+            return [f"invalid PNG signature: {path}"]
+        if len(data) < 33 or not data.endswith(PNG_IEND):
+            return [f"truncated PNG file: {path}"]
+        return []
+    try:
+        ET.fromstring(data)
+    except ET.ParseError as exc:
+        return [f"invalid or truncated SVG file {path}: {exc}"]
+    return []
 
 
 def validate_generated_figures(project_root: Path | None = None) -> list[str]:
@@ -107,13 +136,11 @@ def validate_generated_figures(project_root: Path | None = None) -> list[str]:
                 )
         for suffix in (".png", ".svg"):
             path = figures_dir / f"{name}{suffix}"
-            if not path.is_file():
-                errors.append(f"missing generated figure file: {path}")
+            errors.extend(_artifact_errors(path, suffix))
 
     for suffix in (".png", ".svg"):
         cover_path = figures_dir / f"cover_art{suffix}"
-        if not cover_path.is_file():
-            errors.append(f"missing generated cover file: {cover_path}")
+        errors.extend(_artifact_errors(cover_path, suffix))
     cover = registry.get("cover")
     if not isinstance(cover, dict) or cover.get("filename") != "cover_art.png":
         errors.append("figure registry cover does not point to cover_art.png")
@@ -153,6 +180,17 @@ def validate_generated_figures(project_root: Path | None = None) -> list[str]:
                 f"manuscript/config.yaml paper.cover.image is {declared!r}, "
                 f"expected {expected_cover!r} from the registry cover entry"
             )
+
+    allowed_files = {
+        "figure_registry.json",
+        "cover_art.png",
+        "cover_art.svg",
+        *(f"{name}{suffix}" for name in expected for suffix in (".png", ".svg")),
+    }
+    for path in sorted(figures_dir.iterdir()):
+        if path.is_file() and not path.name.startswith("."):
+            if path.name not in allowed_files:
+                errors.append(f"unexpected stale figure file: {path}")
 
     metadata = {
         "schema_version": "2.0",

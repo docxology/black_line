@@ -1,6 +1,6 @@
 {
   "title": "Black Line: Strong Work in Public",
-  "description": "<p>A positive practice instrument for concise, inspectable, revisable work. It reads self-declared tags and evidence labels against a versioned practice registry and returns one of four statuses over declaration coverage. It measures whether the evidence a practice asks for was declared \u2014 never whether the work is true, good, or permitted; an ALIGNED reading authorizes nothing.</p><p><strong>Subtitle:</strong> A Positive Operating Discipline for Concise, Rigorous Research and Engineering</p><p>Code is MIT licensed; prose and figures are CC BY 4.0. See LICENSE in the repository.</p>",
+  "description": "<p>A positive practice instrument for concise, inspectable, revisable work. It reads self-declared tags and evidence labels against a versioned practice registry and returns one of four statuses over declaration coverage. It measures whether the evidence a practice asks for was declared — never whether the work is true, good, or permitted; an ALIGNED reading authorizes nothing.</p><p><strong>Subtitle:</strong> A Positive Operating Discipline for Concise, Rigorous Research and Engineering</p><p>Code is MIT licensed; prose and figures are CC BY 4.0. See LICENSE in the repository.</p>",
   "upload_type": "publication",
   "publication_type": "workingpaper",
   "creators": [
@@ -23,7 +23,11 @@
     "engineering practice"
   ],
   "related_identifiers": [
-    {"identifier": "10.5281/zenodo.24069415", "relation": "references", "scheme": "doi"},
+    {
+      "identifier": "10.5281/zenodo.24069415",
+      "relation": "references",
+      "scheme": "doi"
+    },
     {
       "identifier": "10.5281/zenodo.22833503",
       "relation": "isNewVersionOf",
@@ -36,17 +40,17 @@
     },
     {
       "identifier": "https://github.com/docxology/red_line",
-      "relation": "isPartOf",
+      "relation": "references",
       "scheme": "url"
     },
     {
       "identifier": "https://github.com/docxology/golden_line",
-      "relation": "isPartOf",
+      "relation": "references",
       "scheme": "url"
     },
     {
       "identifier": "https://github.com/docxology/white_line",
-      "relation": "isPartOf",
+      "relation": "references",
       "scheme": "url"
     },
     {

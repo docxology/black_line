@@ -354,3 +354,10 @@ def test_the_code_block_stripper_keeps_prose_and_drops_fenced_text() -> None:
     stripped = without_code_blocks(text)
     assert "fenced" not in stripped
     assert "before" in stripped and "after" in stripped
+
+
+def test_empty_declaration_boundary_cites_the_global_local_proposition() -> None:
+    text = manuscript_sources()["05_limits.md"]
+    assert "intentional exception ([@prop:global-local])" in text
+    assert "empty-declaration boundary pinned as the one" in text
+    assert "intentional exception ([@prop:strict-staleness])" not in text

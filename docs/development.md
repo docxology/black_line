@@ -29,6 +29,7 @@ uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
 uv run python scripts/check_registry.py
 uv run python scripts/check_figures.py   # fail if the generated registry drifts from the live contract
+uv run python scripts/build_api_docs.py --check  # fail if docs/api/index.md is stale
 ```
 
 The figure build is listed first because `output/` is git-ignored and five
@@ -41,7 +42,8 @@ skip with a named reason, after asserting the mirror really is absent, instead
 of failing for want of an artifact the checkout cannot produce.
 
 The repository scripts `build_figures.py`, `check_registry.py`,
-`check_figures.py`, and `gen_formalism_ledger.py` take zero arguments. They
+`check_figures.py`, `gen_formalism_ledger.py`, and `build_api_docs.py --check`
+take fixed inputs; `build_api_docs.py --write` regenerates the index. They
 exit with status 2 for options or operands. See [tooling contracts](api/tooling.md).
 
 CLI tests run writing scripts against temporary copies of the real source and

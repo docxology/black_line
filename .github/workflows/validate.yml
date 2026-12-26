@@ -51,3 +51,6 @@ jobs:
 
       - name: Check generated figure contract
         run: uv run python scripts/check_figures.py
+
+      - name: Check generated API index
+        run: uv run --no-sync python scripts/build_api_docs.py --check
