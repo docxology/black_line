@@ -1,5 +1,7 @@
 # Changelog
 
+## [Unreleased]
+
 ## 0.6.2 — 2026-11-09
 
 - Distinguish fresh, absent, and stale required-label uses in the surfaces
