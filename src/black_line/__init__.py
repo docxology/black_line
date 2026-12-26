@@ -149,3 +149,5 @@ __all__ = [
     "status_rank",
     "summarize_assessments",
 ]
+
+__version__ = "0.6.2"

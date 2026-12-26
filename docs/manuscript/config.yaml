@@ -46,3 +46,17 @@ metadata:
   # Denser editorial page geometry; the figures use the additional width while
   # the explicit top/bottom whitespace keeps headings and captions breathable.
   geometry: "left=0.33in,right=0.33in,top=0.58in,bottom=0.58in"
+
+files:
+  - "00_abstract.md"
+  - "01_introduction.md"
+  - "01b_line_set_relationship.md"
+  - "01c_scholarship.md"
+  - "02_method.md"
+  - "02b_protocol.md"
+  - "03_practices.md"
+  - "03b_formalism.md"
+  - "04_examples.md"
+  - "05_limits.md"
+  - "06_conclusion.md"
+  - "99_references.md"

@@ -168,3 +168,7 @@ Copper's resource quantities are not Black's evidence-label declaration burden.
 Iron's recovery comparisons are not Black's clean-rerun or handoff practice and
 do not predict recovery success. Membership does not establish installation or
 runtime access; no sibling is a runtime dependency.
+
+## Repository standard
+
+- License: see `LICENSE`.
