@@ -1,4 +1,4 @@
-# Verification — compliance-black_line
+# Verification — black_line
 
 Run these checks from a clean checkout:
 

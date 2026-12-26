@@ -1,4 +1,4 @@
-# API index — compliance-black_line
+# API index — black_line
 
 Generated-by-hand starting point; refine with the repository's real public API.
 

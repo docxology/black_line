@@ -1,4 +1,4 @@
-# Documentation index — compliance-black_line
+# Documentation index — black_line
 
 | Document | Purpose |
 | --- | --- |
