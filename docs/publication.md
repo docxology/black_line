@@ -24,7 +24,7 @@ BibTeX:
 `CITATION.cff` carries the same metadata in machine-readable form, and
 `.zenodo.json` carries the deposit metadata. Version declarations are synchronized
 with `docs/manuscript/config.yaml` and the package; metadata tests fail on drift.
-Previously verified source archive: version 0.6.1,
+Last deposited source archive (previously verified): version 0.6.1,
 <https://doi.org/10.5281/zenodo.24069415>. It identifies that source ZIP only,
 not version 0.6.2 or a standalone rendered manuscript. The earlier edition
 0.4.1 retains DOI `10.5281/zenodo.22833503` as a historical reference.
