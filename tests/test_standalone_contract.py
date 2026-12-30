@@ -379,6 +379,8 @@ def test_retained_manuscript_links_are_documented_and_resolve_to_current_targets
         for target in _MARKDOWN_LINK.findall(snapshot.read_text(encoding="utf-8")):
             if target.startswith(("#", "//")) or _URL_SCHEME.match(target):
                 continue
+            original = (snapshot.parent / target).resolve()
+            assert ROOT in original.parents and not original.exists(), target
             snapshot_links.add(target)
     assert snapshot_links, "no retained snapshot links were scanned"
     assert snapshot_links == set(mapping), (
@@ -404,6 +406,22 @@ def test_retained_manuscript_links_are_documented_and_resolve_to_current_targets
 
 def test_retained_manuscript_snapshots_are_byte_preserved() -> None:
     """The retained snapshots must keep their historical bytes."""
+
+    # Read the simple block list without adding a YAML dependency.
+    profile = (ROOT / "compliance_profile.yaml").read_text(encoding="utf-8")
+    lines = [line.partition("#")[0].rstrip() for line in profile.splitlines()]
+    starts = [i for i, line in enumerate(lines) if line.startswith("links:")]
+    assert len(starts) == 1 and lines[starts[0]] == "links:"
+    block = []
+    for line in lines[starts[0] + 1 :]:
+        if not line:
+            continue
+        if not line.startswith(" "):
+            break
+        block.append(line.strip())
+    expected_files = sorted(path.as_posix() for path in RETAINED_SNAPSHOT_PATHS)
+    assert block[:1] == ["exclude:"]
+    assert sorted(block[1:]) == [f"- {path}" for path in expected_files]
 
     for relative, expected in RETAINED_SNAPSHOT_SHA256.items():
         path = ROOT / relative

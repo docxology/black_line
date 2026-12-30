@@ -64,3 +64,10 @@ severity_levels:
   - medium
   - minor
   - ambitious
+
+# ASSETS.md maps the six original relative links to maintained targets.
+# Only these byte-preserved sources use the archive checks in tests/test_standalone_contract.py.
+links:
+  exclude:
+    - docs/releases/legacy-manuscript/02_method.md
+    - docs/releases/legacy-manuscript/03b_formalism.md
