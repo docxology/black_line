@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2026.12.29] (planned)
+
+- Use calendar versions for new development. Cite this source by its exact
+  Git revision and keep published editions under their original identifiers.
+
 ## 0.6.2 — 2026-11-09
 
 - Distinguish fresh, absent, and stale required-label uses in the surfaces

@@ -1,6 +1,6 @@
 # Getting started
 
-Current source version: 0.6.2 (Black Line — Daniel Ari Friedman). [Cite current source](../publication.md) · [Python API](../api/README.md).
+Current source version: 2026.12.29 (Black Line — Daniel Ari Friedman). [Cite current source](../publication.md) · [Python API](../api/README.md).
 
 ## Run the local checks
 

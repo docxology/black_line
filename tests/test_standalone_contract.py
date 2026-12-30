@@ -607,7 +607,10 @@ def test_the_ci_workflow_runs_the_documented_validation_contract() -> None:
 
 # --- installed distribution data resource -----------------------------------
 
-_DIST_NAME = "black_line-0.6.2.dist-info"
+_DIST_VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+    "project"
+]["version"]
+_DIST_NAME = f"black_line-{_DIST_VERSION}.dist-info"
 _CONFIG_RESOURCE = "share/black_line/config.yaml"
 
 
@@ -620,7 +623,7 @@ def _write_dist_info(
 
     dist_info.mkdir(parents=True)
     (dist_info / "METADATA").write_text(
-        "Metadata-Version: 2.1\nName: black_line\nVersion: 0.6.2\n",
+        f"Metadata-Version: 2.1\nName: black_line\nVersion: {_DIST_VERSION}\n",
         encoding="utf-8",
     )
     records = [

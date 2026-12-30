@@ -297,7 +297,13 @@ def test_codemeta_matches_pyproject_and_citation_metadata() -> None:
         codemeta["description"]
         == "A positive practice instrument for concise, inspectable, revisable work"
     )
-    assert codemeta["datePublished"] == _cff_field("date-released")
+    assert "datePublished" not in codemeta
+    assert (
+        "date-released:"
+        not in CITATION.read_text(encoding="utf-8").split("references:", 1)[0]
+    )
+    assert codemeta["dateModified"] == "-".join(__version__.split(".")[:3])
+    assert f'  date: "{codemeta["dateModified"]}"' in CONFIG.read_text(encoding="utf-8")
     assert "dateCreated" not in codemeta
 
 
