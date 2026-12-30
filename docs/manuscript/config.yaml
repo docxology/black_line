@@ -1,8 +1,8 @@
 paper:
   title: "Black Line: Strong Work in Public"
   subtitle: "A Positive Operating Discipline for Concise, Rigorous Research and Engineering"
-  version: "0.6.2"
-  date: "2026-11-09"
+  version: "2026.12.29"
+  date: "2026-12-29"
   description: "A positive practice instrument for concise, inspectable, revisable work and research."
   cover:
     image: "../../output/figures/cover_art.png"
@@ -15,6 +15,7 @@ authors:
     affiliation: "Active Inference Institute"
 
 publication:
+  release_status: "unreleased"
   previous_version_doi: "10.5281/zenodo.22833503"
   archived_version: "0.6.1"
   archived_version_doi: "10.5281/zenodo.24069415"

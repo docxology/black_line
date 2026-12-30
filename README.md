@@ -1,6 +1,6 @@
 # Black Line
 
-**Current source version: 0.6.2** ([changelog](CHANGELOG.md)) — Daniel Ari Friedman. [Cite current source](CITATION.cff) · [Python API](docs/api/README.md) · [Publication and citation](docs/publication.md)
+**Current source version: 2026.12.29** ([changelog](CHANGELOG.md)) — Daniel Ari Friedman. [Cite current source](CITATION.cff) · [Python API](docs/api/README.md) · [Publication and citation](docs/publication.md)
 
 The last deposited source archive is v0.6.1 ([Zenodo source ZIP](https://doi.org/10.5281/zenodo.24069415)); its DOI is a historical source ZIP reference for v0.6.1 only, not v0.6.2 or a standalone rendered manuscript.
 

@@ -7,6 +7,7 @@ marker — a test failure instead of a silent publication defect.
 """
 
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -40,8 +41,9 @@ def _config_paper_version() -> str:
     raise AssertionError("paper.version not found in manuscript/config.yaml")
 
 
-def test_version_marker_is_a_semantic_version() -> None:
-    assert re.fullmatch(r"\d+\.\d+\.\d+", __version__)
+def test_version_marker_is_a_calendar_version() -> None:
+    assert re.fullmatch(r"\d{4}\.\d{2}\.\d{2}(?:\.[1-9]\d*)?", __version__)
+    date.fromisoformat(__version__[:10].replace(".", "-"))
 
 
 def test_manuscript_config_paper_version_matches_package() -> None:

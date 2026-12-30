@@ -77,7 +77,7 @@ from .serialization import (
     registry_digest,
 )
 
-__version__ = "0.6.2"
+__version__ = "2026.12.29"
 
 __all__ = [
     "EvaluationRecord",

@@ -2,11 +2,11 @@
 
 ## How to cite
 
-For source version 0.6.2, use the repository citation until an archive for that
+For source version 2026.12.29, use the repository citation until an archive for that
 exact edition is independently verified:
 
 > Friedman, D. A. (2026). *Black Line: Strong Work in Public* (version
-> 0.6.2) [Software source]. GitHub.
+> 2026.12.29) [Software source]. GitHub.
 > <https://github.com/docxology/black_line>
 
 BibTeX:
@@ -15,7 +15,7 @@ BibTeX:
 @software{friedman_black_line_2026,
   author  = {Friedman, Daniel Ari},
   title   = {Black Line: Strong Work in Public},
-  version = {0.6.2},
+  version = {2026.12.29},
   year    = {2026},
   url     = {https://github.com/docxology/black_line}
 }
@@ -26,7 +26,7 @@ BibTeX:
 with `docs/manuscript/config.yaml` and the package; metadata tests fail on drift.
 Last deposited source archive (previously verified): version 0.6.1,
 <https://doi.org/10.5281/zenodo.24069415>. It identifies that source ZIP only,
-not version 0.6.2 or a standalone rendered manuscript. The earlier edition
+not version 2026.12.29 or a standalone rendered manuscript. The earlier edition
 0.4.1 retains DOI `10.5281/zenodo.22833503` as a historical reference.
 Current metadata uses the repository until the exact edition/object is verified.
 
