@@ -184,6 +184,8 @@ MIT_FILES = frozenset({"pyproject.toml", "uv.lock"})
 CC_PREFIXES = ("docs/", "data/", ".agents/", ".github/")
 CC_FILES = frozenset(
     {
+        ".docxology/.sidecar-lock.toml",
+        ".docxology/manifest.toml",
         "README.md",
         "AGENTS.md",
         "CHANGELOG.md",
@@ -233,6 +235,9 @@ def test_every_tracked_path_maps_to_exactly_one_license_bucket() -> None:
     assert _license_bucket("data/claim_ledger.yaml") == "CC-BY-4.0"
     assert _license_bucket(".agents/skills/black-line/SKILL.md") == "CC-BY-4.0"
     assert _license_bucket(".github/workflows/validate.yml") == "CC-BY-4.0"
+    assert _license_bucket(".docxology/manifest.toml") == "CC-BY-4.0"
+    assert _license_bucket(".docxology/.sidecar-lock.toml") == "CC-BY-4.0"
+    assert _license_bucket(".docxology/unclassified.toml") is None
     assert _license_bucket("unclassified/path.txt") is None
 
 
