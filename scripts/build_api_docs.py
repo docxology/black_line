@@ -201,6 +201,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="build_api_docs.py",
         description="Generate or validate docs/api/index.md from src/black_line.",
+        allow_abbrev=False,
     )
     parser.add_argument(
         "--write",

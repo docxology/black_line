@@ -97,6 +97,16 @@ def test_every_script_fails_closed_on_multiple_unexpected_arguments(
     assert result.returncode == 2
 
 
+@pytest.mark.parametrize("option", ["--wri", "--che"])
+def test_api_index_rejects_abbreviated_options(tmp_path: Path, option: str) -> None:
+    root = _sandbox(tmp_path)
+    result = _run(SCRIPTS / "build_api_docs.py", option, root=root)
+    assert result.returncode == 2
+    assert not result.stdout
+    assert "unrecognized arguments" in result.stderr
+    assert not (root / "docs" / "api" / "index.md").exists()
+
+
 def test_formalism_ledger_script_reproduces_the_committed_ledger(
     tmp_path: Path,
 ) -> None:
